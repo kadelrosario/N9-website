@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Nº9 results</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,400;6..96,500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,400;6..96,500&family=Inter:wght@400;600&display=swap" rel="stylesheet">
 <style>
   /* DRAFT: only shows how menu > sub-category > products works. Replace with the real design. */
   * { box-sizing: border-box; margin: 0; }
@@ -68,6 +68,9 @@
   .bar :focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
   .bar .back { position: absolute; left: 2.3vw; top: clamp(12px, 1.6vw, 40px); font-size: clamp(26px, 2.5vw, 56px); line-height: 1.4; }
   .tools { position: absolute; right: 2.65vw; top: clamp(13px, 1vw, 25px); display: flex; align-items: center; gap: clamp(16px, 1.4vw, 26px); }
+  .account { display: flex; gap: clamp(14px, 1.2vw, 22px); font-size: clamp(14px, 1vw, 18px); }
+  .account button { line-height: 1.54; }
+  .account button { font-family: Inter, "Helvetica Neue", Arial, sans-serif; font-size: .92em; }
   .search { display: flex; gap: clamp(8px, .55vw, 10px); min-width: 0; height: clamp(26px, 1.75vw, 32px); }
   .search input { width: clamp(160px, 11.5vw, 245px); padding: 0 .2em; border-bottom: 1px solid currentColor; border-radius: 0; font-size: clamp(13px, .85vw, 15px); -webkit-appearance: none; appearance: none; }
   .search input:focus-visible { outline: none; box-shadow: 0 1px 0 currentColor; }
@@ -75,16 +78,25 @@
   .search button { padding: 0 1.5em; border-radius: 99px; background: #fff; color: #000; font-size: clamp(12px, .85vw, 15px); }
   @media (max-width: 600px) {
     .tools { left: calc(2.3vw + 80px); gap: 10px; justify-content: flex-end; }
+    .account { gap: 10px; font-size: 13px; }
     .search { gap: 6px; flex: 0 1 175px; }
     .search input { width: auto; flex: 1 1 0; min-width: 0; }
     .search button { padding: 0 1em; }
   }
   html.menu-open { overflow: hidden; scrollbar-gutter: stable; background: #1c1c1c; } /* the page does not scroll behind the menu */
-  header button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+  header button, header input { font: inherit; color: inherit; background: none; border: 0; padding: 0; }
+  header button { cursor: pointer; white-space: nowrap; }
+  header button:hover { opacity: .7; }
+  header .tools { position: static; display: flex; align-items: center; justify-content: flex-end; gap: clamp(16px, 1.4vw, 26px); min-width: 0; }
+  header .search button { background: #000; color: #fff; }
+  @media (min-width: 901px) { header { display: grid; grid-template-columns: 1fr auto 1fr; } header #menu { justify-self: start; } }
+  @media (max-width: 600px) { /* one row, like the homepage bar on phones */
+    header { gap: 10px; } header .brand { order: -1; font-size: 23px; } header #menu { font-size: 15px; } header .tools { flex: 1; gap: 10px; }
+  }
 </style>
 </head>
 <body>
-<header><button id="menu" type="button" aria-expanded="false" aria-controls="menu-panel">Menu</button><a class="brand" href="index.html">Nº9</a><span>My Cart</span></header>
+<header><button id="menu" type="button" aria-expanded="false" aria-controls="menu-panel">Menu</button><a class="brand" href="index.html">Nº9</a><div class="tools"><div class="account"><button type="button">Login</button><button type="button">My Cart</button></div><form class="search" role="search"><input type="search" aria-label="Search the store" autocomplete="off"><button type="submit">Search</button></form></div></header>
 <main>
   <h1 id="title"></h1>
   <p class="count" id="count"></p>
@@ -234,7 +246,7 @@
     b.addEventListener("pointerenter", event => { if (event.pointerType === "mouse") hover = setTimeout(() => showGroup(b.dataset.group), 150); });
     b.addEventListener("pointerleave", () => clearTimeout(hover));
   }
-  document.querySelector(".search").addEventListener("submit", event => event.preventDefault()); // not connected yet
+  for (const form of document.querySelectorAll(".search")) form.addEventListener("submit", event => event.preventDefault()); // not connected yet
 </script>
 </body>
 </html>

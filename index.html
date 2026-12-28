@@ -59,6 +59,7 @@
   .bar button { cursor: pointer; white-space: nowrap; }
   .bar [data-tone] { color: #fff; transition: color var(--fade) ease, opacity .2s; }
   .bar [data-tone="black"] { color: #000; }
+  .bar.solid [data-tone] { color: #fff; } /* dark bar: always white, also before the video has loaded */
   .menu { position: absolute; left: 2.3vw; top: clamp(12px, 1.6vw, 40px); font-size: clamp(26px, 2.5vw, 56px) !important; line-height: 1.4; }
   /* "Menu" fades to "Back" while the menu screen is open. */
   .menu { display: grid; justify-items: start; }
@@ -118,10 +119,12 @@
   .pair { display: flex; aspect-ratio: 651 / 366; background: #fff; }
   .pair img { display: block; width: 0; height: 100%; min-width: 0; object-fit: cover; }
   .pair .wide { flex: var(--wide) 0 0; } .pair .narrow { flex: calc(100 - var(--wide)) 0 0; }
-  .women { --wide: 55.1; } .men { --wide: 50; }
+  .women { --wide: 55.1; } .men, .bags { --wide: 50; }
   .collection .pair { aspect-ratio: 876 / 323; } /* from the Figma frames */
   .women .wide { object-position: 50% 27%; }
   .women .narrow { object-position: 50% 9%; }
+  .bags .wide { object-position: 50% 85%; }
+  .bags .narrow { object-position: 50% 68%; }
   .men .wide { object-position: 50% 45%; }
   .zoom { min-width: 0; height: 100%; overflow: hidden; } /* closer to the man, as in the Figma frame */
   .zoom img { width: 100%; object-position: 50% 42.5%; transform: scale(1.46); transform-origin: 79% 0; }
@@ -138,10 +141,11 @@
     .pair, .collection .pair { display: block; aspect-ratio: auto; }
     .pair .wide, .pair .narrow { width: 100%; height: auto; aspect-ratio: 4 / 5; }
     .zoom img { object-position: 50% 48%; transform: none; }
+    .pair.bags .wide { aspect-ratio: 4 / 3; } /* keeps the print on the shirt out of the picture */
     .products { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   }
   html:has(.menu-open) { overflow: hidden; scrollbar-gutter: stable; background: #1c1c1c; } /* the page does not scroll behind the menu */
-  /* DRAFT layout: video, women photos, 6 women's products, men photos, 6 men's products, 6 bags, sign-up. */
+  /* DRAFT layout: video, women photos, 6 women's products, men photos, 6 men's products, bag photos, 6 bags, sign-up. */
   /* Text below the women and men photos. The whole block links to everything for that group. Sizes follow the 1142px-wide design. */
   .shop-link { display: block; padding: clamp(10px, .75vw, 18px) 1.25vw 1.6vw; background: #fff; color: #000; text-decoration: none; font-family: Inter, "Helvetica Neue", Arial, sans-serif; font-size: clamp(14px, .74vw, 18px); line-height: 1.6; }
   .shop-link strong, .shop-link span { display: block; }
@@ -157,9 +161,6 @@
     .collection .item { inset: 0 auto; left: 50%; height: 100%; aspect-ratio: 4 / 5; translate: -50% 0; }
     .collection .shop-link { padding-bottom: clamp(12px, 1vw, 22px); }
   }
-  .row { padding-block: 3vw; }
-  .row[data-list="bags"] { padding-bottom: 0; } /* keeps the text close to the bags */
-  .row[data-list="bags"] + .shop-link { padding-bottom: clamp(32px, 3vw, 72px); }
   .ending { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 48px; padding: clamp(48px, 5vw, 110px) 2.65vw; background: #1c1c1c; color: #fff; font-family: "Bodoni Moda", "Bodoni MT", Didot, serif; font-size: clamp(16px, 1.1vw, 22px); }
   .ending h2 { font-weight: 400; font-size: clamp(28px, 3vw, 64px); line-height: 1.3; }
   .ending form { display: flex; gap: 14px; margin-top: 24px; }
@@ -241,11 +242,17 @@
   <span>Explore our carefully curated selection of timeless fashion, contemporary essentials, and refined accessories</span>
 </a>
 </div>
-<ul class="products row" data-list="bags" aria-label="Bags"></ul>
+<div class="collection">
+<section class="pair bags" aria-label="Bags">
+  <img class="wide" src="homepage-assets/bags-1.jpg" width="2000" height="2000" loading="lazy" alt="Man holding a brown leather travel bag">
+  <img class="narrow" src="homepage-assets/bags-2.jpg" width="1333" height="2000" loading="lazy" alt="Woman in a white linen jacket with a grey quilted shoulder bag on a chain">
+</section>
+<ul class="products" data-list="bags" aria-label="Bags"></ul>
 <a class="shop-link" href="products.html?group=Both&amp;type=Bags">
   <strong>SHOP BAGS <svg viewBox="0 0 26 12" aria-hidden="true"><path d="M0 6h24M19 1l5 5-5 5"/></svg></strong>
   <span>Discover handbags, briefcases and backpacks for women and men</span>
 </a>
+</div>
 <footer class="ending">
   <div>
     <h2>News Letters</h2>

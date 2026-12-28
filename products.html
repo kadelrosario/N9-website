@@ -14,14 +14,14 @@
   button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
   :focus-visible { outline: 2px solid #000; outline-offset: 3px; }
   header { display: flex; justify-content: space-between; align-items: center; padding: 16px 2.65vw; font-size: 18px; }
-  header a:first-child { font-size: clamp(24px, 2.2vw, 40px); }
+  header #menu { font-size: clamp(24px, 2.2vw, 40px); }
   .brand { font-size: 26px; }
   main { padding: 16px 2.65vw 80px; }
   h1 { font-weight: 400; font-size: clamp(30px, 3.4vw, 60px); }
   .count { margin: 4px 0 20px; font-size: 16px; }
-  nav { display: flex; flex-wrap: wrap; gap: 8px 24px; margin-bottom: 28px; font-size: 17px; }
-  nav a { padding: 4px 0; border-bottom: 1px solid transparent; }
-  nav a:hover, nav a[aria-current] { border-color: #000; }
+  #types { display: flex; flex-wrap: wrap; gap: 8px 24px; margin-bottom: 28px; font-size: 17px; }
+  #types a { padding: 4px 0; border-bottom: 1px solid transparent; }
+  #types a:hover, #types a[aria-current] { border-color: #000; }
   .grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; list-style: none; padding: 0; }
   .frame { position: relative; aspect-ratio: 3 / 4; overflow: hidden; background: #ece8e7; }
   .view { position: absolute; inset: 0; overflow: hidden; isolation: isolate; background: #ece8e7; }
@@ -38,16 +38,94 @@
   @media (hover: none) { .arrow { opacity: 1; } }
   @media (max-width: 1000px) { .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
   @media (max-width: 700px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; } header { font-size: 16px; } .arrow { width: 36px; } }
+  /* Menu screen. Sizes follow the 1738px-wide menu design. */
+  .panel { --first: 9.72vw; --main-row: max(44px, 3.6vw); --sub-row: max(36px, 2.65vw);
+    position: fixed; inset: 0; z-index: 1; overflow: auto; background: #1c1c1c; color: #fff; font-family: "Bodoni Moda", "Bodoni MT", Didot, serif;
+    opacity: 0; visibility: hidden; transition: opacity .4s ease, visibility 0s .4s; }
+  .menu-open .panel { opacity: 1; visibility: visible; transition: opacity .4s ease; }
+  .panel ul { position: absolute; list-style: none; padding: 0 0 24px; }
+  .panel button { font: inherit; color: inherit; background: none; border: 0; padding: 0; text-align: left; cursor: pointer; }
+  .panel button:focus-visible, .panel a:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
+  .groups { left: 8.06vw; top: calc(var(--first) - var(--main-row) / 2); font-size: clamp(20px, 1.72vw, 38px); }
+  .groups li { height: var(--main-row); display: flex; align-items: center; }
+  .groups button, .groups a { position: relative; line-height: 1.5; white-space: nowrap; }
+  .groups a { color: inherit; text-decoration: none; transition: opacity .2s; }
+  .groups a:hover { opacity: .65; }
+  .groups button::after { content: ""; position: absolute; left: 0; right: -.2em; bottom: 0; height: 1px; background: currentColor; transform: scaleX(0); transform-origin: left; transition: transform .35s ease; }
+  .groups button[aria-pressed="true"]::after { transform: scaleX(1); }
+  .panel .types { left: max(24vw, 8.06vw + 140px); right: 12px; top: calc(var(--first) - var(--sub-row) / 2); font-size: clamp(17px, 1.35vw, 30px); opacity: 0; visibility: hidden; transition: opacity .3s ease, visibility 0s .3s; pointer-events: none; }
+  .panel .types.shown { opacity: 1; visibility: inherit; transition: opacity .3s ease; }
+  .types li { min-height: var(--sub-row); display: flex; align-items: center; }
+  .types a { color: inherit; text-decoration: none; line-height: 1.3; pointer-events: auto; transition: opacity .2s; }
+  .types a:hover { opacity: .65; }
+  @media (max-width: 900px) { .panel { --first: 110px; } }
+  /* Top row of the menu screen: Back, Login, My Cart and Search, the same as on the homepage. */
+  .bar { position: fixed; inset: 0 0 auto; z-index: 2; height: 0; color: #fff; font-family: "Bodoni Moda", "Bodoni MT", Didot, serif; opacity: 0; visibility: hidden; transition: opacity .4s ease, visibility 0s .4s; }
+  .menu-open .bar { opacity: 1; visibility: visible; transition: opacity .4s ease; }
+  .bar button, .bar input { font: inherit; border: 0; padding: 0; background: none; color: inherit; }
+  .bar button { cursor: pointer; white-space: nowrap; }
+  .bar button:hover { opacity: .7; }
+  .bar :focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+  .bar .back { position: absolute; left: 2.3vw; top: clamp(12px, 1.6vw, 40px); font-size: clamp(26px, 2.5vw, 56px); line-height: 1.4; }
+  .tools { position: absolute; right: 2.65vw; top: clamp(13px, 1vw, 25px); display: flex; align-items: center; gap: clamp(16px, 1.4vw, 26px); }
+  .account { display: flex; gap: clamp(14px, 1.2vw, 22px); font-size: clamp(14px, 1vw, 18px); }
+  .account button { line-height: 1.54; }
+  .search { display: flex; gap: clamp(8px, .55vw, 10px); min-width: 0; height: clamp(26px, 1.75vw, 32px); }
+  .search input { width: clamp(160px, 11.5vw, 245px); padding: 0 .2em; border-bottom: 1px solid currentColor; border-radius: 0; font-size: clamp(13px, .85vw, 15px); -webkit-appearance: none; appearance: none; }
+  .search input:focus-visible { outline: none; box-shadow: 0 1px 0 currentColor; }
+  .search input::-webkit-search-cancel-button { display: none; }
+  .search button { padding: 0 1.5em; border-radius: 99px; background: #fff; color: #000; font-size: clamp(12px, .85vw, 15px); }
+  @media (max-width: 600px) {
+    .tools { left: calc(2.3vw + 80px); gap: 10px; justify-content: flex-end; }
+    .account { gap: 10px; font-size: 13px; }
+    .search { gap: 6px; flex: 1 1 170px; }
+    .search input { width: auto; flex: 1 1 0; min-width: 0; }
+    .search button { padding: 0 1em; }
+  }
+  html.menu-open { overflow: hidden; scrollbar-gutter: stable; background: #1c1c1c; } /* the page does not scroll behind the menu */
+  header button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
 </style>
 </head>
 <body>
-<header><a id="menu" href="index.html#menu">Menu</a><a class="brand" href="index.html">Nº9</a><span>My Cart</span></header>
+<header><button id="menu" type="button" aria-expanded="false" aria-controls="menu-panel">Menu</button><a class="brand" href="index.html">Nº9</a><span>My Cart</span></header>
 <main>
   <h1 id="title"></h1>
   <p class="count" id="count"></p>
   <nav id="types" aria-label="Sub-categories"></nav>
   <ul class="grid" id="grid"></ul>
 </main>
+  <nav class="panel" id="menu-panel" aria-label="Menu">
+    <ul class="groups">
+      <li><a class="home" href="index.html">Home</a></li>
+      <li><button type="button" data-group="women" aria-pressed="true">Women</button></li>
+      <li><button type="button" data-group="men" aria-pressed="false">Men</button></li>
+      <li><button type="button" data-group="news" aria-pressed="false">News Letters</button></li>
+    </ul>
+    <!-- Sub-categories: the same names as in saved-products/products.json -->
+    <ul class="types shown" data-for="women" aria-label="Women">
+      <li><a href="products.html?group=Women&amp;type=Gowns">Gowns</a></li>
+      <li><a href="products.html?group=Women&amp;type=Dresses">Dresses</a></li>
+      <li><a href="products.html?group=Women&amp;type=Bags">Bags</a></li>
+      <li><a href="products.html?group=Women&amp;type=Shoes">Shoes</a></li>
+      <li><a href="products.html?group=Women&amp;type=Jewelry%20%26%20Watches">Jewelry &amp; Watches</a></li>
+    </ul>
+    <ul class="types" data-for="men" aria-label="Men">
+      <li><a href="products.html?group=Men&amp;type=Suits">Suits</a></li>
+      <li><a href="products.html?group=Men&amp;type=Tuxedos%20%26%20Dinner%20Jackets">Tuxedos &amp; Dinner Jackets</a></li>
+      <li><a href="products.html?group=Men&amp;type=Blazers%20%26%20Jackets">Blazers &amp; Jackets</a></li>
+      <li><a href="products.html?group=Men&amp;type=Shirts">Shirts</a></li>
+      <li><a href="products.html?group=Men&amp;type=Bags">Bags</a></li>
+      <li><a href="products.html?group=Men&amp;type=Shoes">Shoes</a></li>
+      <li><a href="products.html?group=Men&amp;type=Watches%20%26%20Accessories">Watches &amp; Accessories</a></li>
+    </ul>
+  </nav>
+<div class="bar">
+  <button class="back" type="button">Back</button>
+  <div class="tools">
+    <div class="account"><button type="button">Login</button><button type="button">My Cart</button></div>
+    <form class="search" role="search"><input type="search" aria-label="Search the store" autocomplete="off"><button type="submit">Search</button></form>
+  </div>
+</div>
 <script src="saved-products/products.js"></script>
 <script>
   const ORDER = {
@@ -133,10 +211,34 @@
   document.title = both ? `All ${type.toLowerCase()}` : `${type} for ${group}`;
   $("title").textContent = both ? `All ${type.toLowerCase()}` : `${group}: ${type}`;
   $("count").textContent = `${found.length} products`;
-  $("menu").href = "index.html#menu" + (both ? "" : "-" + group.toLowerCase());
   const tabs = both ? [["All", "Both", type], ["Women", "Women", type], ["Men", "Men", type]] : ["All", "Clothing", ...ORDER[group]].map(t => [t, group, t]);
   $("types").append(...tabs.map(([t, g, kind]) => { const a = el("a", "", t); a.href = "?" + new URLSearchParams({ group: g, type: kind }); if (both ? g === "Both" : t === type) a.setAttribute("aria-current", "page"); return a; }));
   $("grid").append(...mixed.map(card));
+
+  // Menu screen: opens over this page, and Back closes it again.
+  const page = document.documentElement, groups = [...document.querySelectorAll("[data-group]")];
+  const showGroup = name => {
+    for (const b of groups) b.setAttribute("aria-pressed", b.dataset.group === name);
+    for (const list of document.querySelectorAll(".types")) list.classList.toggle("shown", list.dataset.for === name);
+  };
+  const openMenu = (open, keyboard) => {
+    if (open) showGroup(both ? "women" : group.toLowerCase());
+    page.classList.toggle("menu-open", open);
+    $("menu").setAttribute("aria-expanded", open);
+    for (const part of document.querySelectorAll("header, main")) part.inert = open;
+    if (keyboard) (open ? document.querySelector(".back") : $("menu")).focus({ preventScroll: true }); // mouse and touch: no outline box
+  };
+  $("menu").addEventListener("click", event => openMenu(true, !event.detail));
+  document.querySelector(".back").addEventListener("click", event => openMenu(false, !event.detail));
+  addEventListener("keydown", event => { if (event.key === "Escape" && page.classList.contains("menu-open")) openMenu(false, true); });
+  addEventListener("pageshow", event => { if (event.persisted && page.classList.contains("menu-open")) openMenu(false); });
+  let hover;
+  for (const b of groups) {
+    b.addEventListener("click", () => { clearTimeout(hover); showGroup(b.dataset.group); });
+    b.addEventListener("pointerenter", event => { if (event.pointerType === "mouse") hover = setTimeout(() => showGroup(b.dataset.group), 150); });
+    b.addEventListener("pointerleave", () => clearTimeout(hover));
+  }
+  document.querySelector(".search").addEventListener("submit", event => event.preventDefault()); // not connected yet
 </script>
 </body>
 </html>

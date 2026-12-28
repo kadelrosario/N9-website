@@ -148,6 +148,15 @@
   .shop-link:focus-visible { outline: 2px solid #000; outline-offset: -4px; }
   .shop-link.serif { font-family: "Playfair Display", "Bodoni Moda", Didot, serif; font-weight: 500; font-size: clamp(14px, .95vw, 20px); }
   .shop-link.serif strong { font-weight: 700; }
+  /* Computers: photos, products and text fit together under the top bar, so the magnet can show the whole section. */
+  @media (min-width: 901px) and (min-height: 520px) {
+    .collection { --bar: calc(clamp(13px, 1vw, 25px) * 2 + clamp(26px, 1.75vw, 32px)); display: flex; flex-direction: column; height: min(64.5vw, 100vh - var(--bar)); height: min(64.5vw, 100svh - var(--bar)); background: #fff; }
+    .collection .pair { flex: 323 0 0; min-height: 0; aspect-ratio: auto; }
+    .collection .products { flex: 182 0 0; min-height: 0; grid-template-rows: minmax(0, 1fr); }
+    .collection .products a { height: 100%; aspect-ratio: auto; }
+    .collection .item { inset: 0 auto; left: 50%; height: 100%; aspect-ratio: 4 / 5; translate: -50% 0; }
+    .collection .shop-link { padding-bottom: clamp(12px, 1vw, 22px); }
+  }
   .row { padding-block: 3vw; }
   .row[data-list="bags"] { padding-bottom: 0; } /* keeps the text close to the bags */
   .row[data-list="bags"] + .shop-link { padding-bottom: clamp(32px, 3vw, 72px); }
@@ -210,6 +219,7 @@
     </div>
   </div>
 </main>
+<div class="collection">
 <section class="pair women" aria-label="Women">
   <img class="wide" src="homepage-assets/women-1.jpg" width="1700" height="2549" loading="lazy" alt="Woman in gold-framed glasses, hoop earrings and pale fur">
   <img class="narrow" src="homepage-assets/women-2.jpg" width="1700" height="2125" loading="lazy" alt="Woman in a pink silk dress and pale pink fur coat">
@@ -219,6 +229,7 @@
   <strong>SHOP OUR COLLECTION</strong>
   <span>Discover pieces that complement your style and elevate your everyday wardrobe.</span>
 </a>
+</div>
 <ul class="products row" data-list="men" aria-label="Men's products"></ul>
 <section class="pair men" aria-label="Men">
   <img class="wide" src="homepage-assets/men-1.jpg" width="1700" height="2550" loading="lazy" alt="Man in a white shirt and black trousers walking past a train">
@@ -362,7 +373,7 @@
   };
   // Once the second section reaches the bar, the bar turns #1C1C1C with white words.
   const setBar = () => {
-    const solid = hero.getBoundingClientRect().bottom <= bar.offsetHeight;
+    const solid = hero.getBoundingClientRect().bottom <= bar.offsetHeight + 1;
     if (solid === bar.classList.contains("solid")) return;
     bar.classList.toggle("solid", solid);
     setTones(logo.dataset.scene, true);
@@ -407,6 +418,25 @@
   } else {
     video.addEventListener("timeupdate", () => setScene(video.currentTime));
   }
+
+  // Magnet: when scrolling stops on the way to the women's section, the page glides until the whole section is centered.
+  // It only pulls toward the section, never back when leaving it. If the section is taller than the screen (phones), its top is used.
+  const collection = document.querySelector(".collection");
+  let rest = scrollY; // where the page last stopped
+  const magnet = () => {
+    const from = rest, y = rest = scrollY;
+    if (hero.classList.contains("menu-open") || y === from) return;
+    const room = innerHeight - bar.offsetHeight, box = collection.getBoundingClientRect(), spare = room - box.height, tall = spare < -2;
+    const target = Math.ceil(y + box.top - bar.offsetHeight - (tall ? 0 : spare / 2)), left = target - y;
+    if (Math.abs(left) < 3 || Math.abs(target - from) < 3) return; // already there, or leaving
+    if (tall && from > target) return; // phones: no pull when coming back up
+    if (Math.sign(target - from) !== Math.sign(y - from)) return; // moving away
+    const past = Math.sign(left) !== Math.sign(target - from);
+    if (Math.abs(left) > room * (past ? .3 : .8)) return; // too far
+    scrollTo({ top: target, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+  };
+  if ("onscrollend" in window) addEventListener("scrollend", magnet);
+  else { let wait; addEventListener("scroll", () => { clearTimeout(wait); wait = setTimeout(magnet, 180); }, { passive: true }); }
 </script>
 </body>
 </html>

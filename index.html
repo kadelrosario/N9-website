@@ -6,7 +6,7 @@
 <title>N&ordm;9 homepage</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,400&family=Inter:wght@400;600&family=Playfair+Display:wght@500;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,400&family=Inter:wght@400;600&family=Playfair+Display:wght@500&display=swap">
 <style>
   @property --left { syntax: "<color>"; inherits: false; initial-value: #000; }
   @property --right { syntax: "<color>"; inherits: false; initial-value: #000; }
@@ -118,12 +118,13 @@
   .pair { display: flex; aspect-ratio: 651 / 366; background: #fff; }
   .pair img { display: block; width: 0; height: 100%; min-width: 0; object-fit: cover; }
   .pair .wide { flex: var(--wide) 0 0; } .pair .narrow { flex: calc(100 - var(--wide)) 0 0; }
-  .women { --wide: 55.1; } .men { --wide: 57.7; }
-  .pair.women { aspect-ratio: 876 / 323; } /* from the Figma frame */
+  .women { --wide: 55.1; } .men { --wide: 50; }
+  .collection .pair { aspect-ratio: 876 / 323; } /* from the Figma frames */
   .women .wide { object-position: 50% 27%; }
   .women .narrow { object-position: 50% 9%; }
-  .men .wide { object-position: 50% 50%; }
-  .men .narrow { object-position: 50% 48%; }
+  .men .wide { object-position: 50% 45%; }
+  .zoom { min-width: 0; height: 100%; overflow: hidden; } /* closer to the man, as in the Figma frame */
+  .zoom img { width: 100%; object-position: 50% 42.5%; transform: scale(1.46); transform-origin: 79% 0; }
   .products { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); padding: 0; margin: 0; list-style: none; background: #fff; }
   .products a { position: relative; display: block; aspect-ratio: 4 / 5; overflow: hidden; background: #fff; }
   .products a:focus-visible { outline: 2px solid #000; outline-offset: -4px; }
@@ -134,20 +135,19 @@
   .tint { position: absolute; inset: 0; mix-blend-mode: multiply; }
   @media (max-width: 900px) { .products { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
   @media (max-width: 600px) {
-    .pair, .pair.women { display: block; aspect-ratio: auto; }
+    .pair, .collection .pair { display: block; aspect-ratio: auto; }
     .pair .wide, .pair .narrow { width: 100%; height: auto; aspect-ratio: 4 / 5; }
+    .zoom img { object-position: 50% 48%; transform: none; }
     .products { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   }
   html:has(.menu-open) { overflow: hidden; scrollbar-gutter: stable; background: #1c1c1c; } /* the page does not scroll behind the menu */
-  /* DRAFT layout: video, women photos, 6 women's products, 12 men's products, men photos, 6 bags, sign-up. */
+  /* DRAFT layout: video, women photos, 6 women's products, men photos, 6 men's products, 6 bags, sign-up. */
   /* Text below the women and men photos. The whole block links to everything for that group. Sizes follow the 1142px-wide design. */
   .shop-link { display: block; padding: clamp(10px, .75vw, 18px) 1.25vw 1.6vw; background: #fff; color: #000; text-decoration: none; font-family: Inter, "Helvetica Neue", Arial, sans-serif; font-size: clamp(14px, .74vw, 18px); line-height: 1.6; }
   .shop-link strong, .shop-link span { display: block; }
   .shop-link strong { font-weight: 600; }
   .shop-link svg { width: 1.6em; height: .74em; margin-left: .45em; vertical-align: -.06em; overflow: visible; fill: none; stroke: currentColor; stroke-width: 1.4; }
   .shop-link:focus-visible { outline: 2px solid #000; outline-offset: -4px; }
-  .shop-link.serif { font-family: "Playfair Display", "Bodoni Moda", Didot, serif; font-weight: 500; font-size: clamp(14px, .95vw, 20px); }
-  .shop-link.serif strong { font-weight: 700; }
   /* Computers: photos, products and text fit together under the top bar, so the magnet can show the whole section. */
   @media (min-width: 901px) and (min-height: 520px) {
     .collection { --bar: calc(clamp(13px, 1vw, 25px) * 2 + clamp(26px, 1.75vw, 32px)); display: flex; flex-direction: column; height: min(64.5vw, 100vh - var(--bar)); height: min(64.5vw, 100svh - var(--bar)); background: #fff; }
@@ -225,20 +225,22 @@
   <img class="narrow" src="homepage-assets/women-2.jpg" width="1700" height="2125" loading="lazy" alt="Woman in a pink silk dress and pale pink fur coat">
 </section>
 <ul class="products" data-list="women" aria-label="Women's products"></ul>
-<a class="shop-link serif" href="products.html?group=Women&amp;type=All">
-  <strong>SHOP OUR COLLECTION</strong>
-  <span>Discover pieces that complement your style and elevate your everyday wardrobe.</span>
+<a class="shop-link" href="products.html?group=Women&amp;type=All">
+  <strong>SHOP WOMEN <svg viewBox="0 0 26 12" aria-hidden="true"><path d="M0 6h24M19 1l5 5-5 5"/></svg></strong>
+  <span>Explore our carefully curated selection of timeless fashion, contemporary essentials, and refined accessories</span>
 </a>
 </div>
-<ul class="products row" data-list="men" aria-label="Men's products"></ul>
+<div class="collection">
 <section class="pair men" aria-label="Men">
-  <img class="wide" src="homepage-assets/men-1.jpg" width="1700" height="2550" loading="lazy" alt="Man in a white shirt and black trousers walking past a train">
-  <img class="narrow" src="homepage-assets/men-3.jpg" width="1333" height="2000" loading="lazy" alt="Man in a beige hoodie and pearl necklace">
+  <img class="wide" src="homepage-assets/men-3.jpg" width="1333" height="2000" loading="lazy" alt="Man in a beige hoodie and pearl necklace">
+  <div class="narrow zoom"><img src="homepage-assets/men-1.jpg" width="1700" height="2550" loading="lazy" alt="Man in a white shirt and black trousers walking past a train"></div>
 </section>
+<ul class="products" data-list="men" aria-label="Men's products"></ul>
 <a class="shop-link" href="products.html?group=Men&amp;type=All">
   <strong>SHOP MEN <svg viewBox="0 0 26 12" aria-hidden="true"><path d="M0 6h24M19 1l5 5-5 5"/></svg></strong>
   <span>Explore our carefully curated selection of timeless fashion, contemporary essentials, and refined accessories</span>
 </a>
+</div>
 <ul class="products row" data-list="bags" aria-label="Bags"></ul>
 <a class="shop-link" href="products.html?group=Both&amp;type=Bags">
   <strong>SHOP BAGS <svg viewBox="0 0 26 12" aria-hidden="true"><path d="M0 6h24M19 1l5 5-5 5"/></svg></strong>
@@ -271,13 +273,7 @@
       {"src":"https://images.unsplash.com/photo-1713881842156-3d9ef36418cc?w=700&q=80&auto=format","group":"Men","type":"Shirts","size":0.95,"filter":"grayscale(1) brightness(1.25)","tint":"#c0d4b4","parts":[{"clip":"polygon(41.91% 24.89%,44.35% 24.30%,47.67% 24.59%,53.22% 24.59%,55.88% 24.44%,56.98% 25.19%,64.30% 27.26%,68.74% 29.04%,70.51% 30.22%,73.61% 34.37%,77.61% 38.22%,80.93% 40.89%,83.81% 43.11%,82.04% 44.74%,77.61% 46.67%,73.61% 48.15%,71.40% 49.78%,70.51% 49.48%,70.07% 44.44%,69.84% 48.89%,70.29% 59.26%,70.29% 65.19%,70.51% 69.78%,67.85% 70.81%,63.19% 72.00%,58.09% 72.74%,52.11% 72.74%,47.67% 73.04%,42.13% 72.44%,35.48% 70.96%,29.71% 70.07%,29.93% 63.70%,29.05% 56.30%,29.49% 48.89%,29.05% 44.44%,28.60% 49.93%,24.39% 48.59%,19.51% 46.81%,14.86% 44.44%,16.85% 42.07%,21.06% 37.78%,24.83% 33.33%,26.61% 31.11%,28.38% 30.07%,33.26% 28.15%,38.80% 26.37%)","zoom":[49.4,48.6,1.24],"ratio":0.6672}]},
       {"src":"saved-products/suits/burgundy-dj-front.jpg","group":"Men","type":"Tuxedos & Dinner Jackets","size":0.95,"parts":[{"zoom":[50,50,1],"ratio":0.75}],"filter":"brightness(1.115)"},
       {"src":"https://cdn.dummyjson.com/product-images/mens-watches/brown-leather-belt-watch/1.webp","group":"Men","type":"Watches & Accessories","size":0.95},
-      {"src":"saved-products/suits/grey-tweed-bz-front.jpg","group":"Men","type":"Blazers & Jackets","size":0.88,"parts":[{"clip":"polygon(44.79% 7.03%,45.52% 6.02%,47.40% 5.63%,52.60% 5.63%,54.48% 6.02%,55.31% 7.03%,58.33% 8.59%,66.15% 11.48%,68.23% 15.63%,69.58% 23.44%,70.83% 32.81%,71.77% 40.63%,71.77% 47.03%,71.04% 47.50%,65.42% 47.34%,65.00% 46.88%,64.79% 48.05%,62.50% 48.98%,57.81% 49.45%,54.17% 48.98%,51.77% 47.03%,50.31% 42.73%,50.10% 41.25%,49.79% 42.73%,48.65% 46.25%,46.56% 48.67%,42.71% 49.45%,38.02% 49.06%,35.52% 48.05%,35.42% 47.03%,34.90% 47.50%,29.17% 47.50%,28.23% 46.88%,28.54% 39.06%,29.27% 31.25%,30.31% 23.44%,31.46% 15.63%,33.85% 11.48%,41.67% 8.59%)","zoom":[50,27.5,1.9],"ratio":0.75}]},
-      {"src":"https://images.unsplash.com/photo-1779630389516-334d96704c83?w=700&q=80&auto=format","group":"Men","type":"Watches & Accessories","size":0.8,"filter":"brightness(1)","parts":[{"zoom":[48.67,51.5,1.5],"ratio":1.5}]},
-      {"src":"saved-products/suits/tuxedo-front.jpg","group":"Men","type":"Tuxedos & Dinner Jackets","size":0.95,"filter":"brightness(1.115)","parts":[{"clip":"inset(0)","zoom":[50,50,1],"ratio":0.75}]},
-      {"src":"https://images.unsplash.com/photo-1673201183138-e68d0b47dbe5?w=700&q=80&auto=format","group":"Men","type":"Shoes","size":0.85,"filter":"brightness(1.13) grayscale(1) brightness(.8) contrast(1.9)","parts":[{"zoom":[48.33,49.5,1.72],"ratio":1.5}]},
-      {"src":"https://cdn.dummyjson.com/product-images/mens-shirts/blue-&-black-check-shirt/1.webp","group":"Men","type":"Shirts","size":1.1},
-      {"src":"https://images.unsplash.com/photo-1610599905000-a8093ff22a55?w=700&q=80&auto=format","group":"Men","type":"Watches & Accessories","size":0.8,"filter":"grayscale(1) brightness(1.2) contrast(1.5)","parts":[{"zoom":[44.5,53,1],"ratio":1.5}]},
-      {"src":"saved-products/suits/brown-tweed-bz-front.jpg","group":"Men","type":"Blazers & Jackets","size":0.88,"filter":"brightness(1.115)","parts":[{"clip":"polygon(44.79% 7.03%,45.52% 6.02%,47.40% 5.63%,52.60% 5.63%,54.48% 6.02%,55.31% 7.03%,58.33% 8.59%,66.15% 11.48%,68.23% 15.63%,69.58% 23.44%,70.83% 32.81%,71.77% 40.63%,71.77% 47.03%,71.04% 47.50%,65.42% 47.34%,65.00% 46.88%,64.79% 48.05%,62.50% 48.98%,57.81% 49.45%,54.17% 48.98%,51.77% 47.03%,50.31% 42.73%,50.10% 41.25%,49.79% 42.73%,48.65% 46.25%,46.56% 48.67%,42.71% 49.45%,38.02% 49.06%,35.52% 48.05%,35.42% 47.03%,34.90% 47.50%,29.17% 47.50%,28.23% 46.88%,28.54% 39.06%,29.27% 31.25%,30.31% 23.44%,31.46% 15.63%,33.85% 11.48%,41.67% 8.59%)","zoom":[50,27.5,1.9],"ratio":0.75}]}
+      {"src":"saved-products/suits/grey-tweed-bz-front.jpg","group":"Men","type":"Blazers & Jackets","size":0.88,"parts":[{"clip":"polygon(44.79% 7.03%,45.52% 6.02%,47.40% 5.63%,52.60% 5.63%,54.48% 6.02%,55.31% 7.03%,58.33% 8.59%,66.15% 11.48%,68.23% 15.63%,69.58% 23.44%,70.83% 32.81%,71.77% 40.63%,71.77% 47.03%,71.04% 47.50%,65.42% 47.34%,65.00% 46.88%,64.79% 48.05%,62.50% 48.98%,57.81% 49.45%,54.17% 48.98%,51.77% 47.03%,50.31% 42.73%,50.10% 41.25%,49.79% 42.73%,48.65% 46.25%,46.56% 48.67%,42.71% 49.45%,38.02% 49.06%,35.52% 48.05%,35.42% 47.03%,34.90% 47.50%,29.17% 47.50%,28.23% 46.88%,28.54% 39.06%,29.27% 31.25%,30.31% 23.44%,31.46% 15.63%,33.85% 11.48%,41.67% 8.59%)","zoom":[50,27.5,1.9],"ratio":0.75}]}
     ],
     bags: [
       {"src":"https://cdn.dummyjson.com/product-images/womens-bags/women-handbag-black/1.webp","group":"Women","type":"Bags","size":0.95},
@@ -419,21 +415,27 @@
     video.addEventListener("timeupdate", () => setScene(video.currentTime));
   }
 
-  // Magnet: when scrolling stops on the way to the women's section, the page glides until the whole section is centered.
-  // It only pulls toward the section, never back when leaving it. If the section is taller than the screen (phones), its top is used.
-  const collection = document.querySelector(".collection");
+  // Magnet: when scrolling stops on the way to the women's or men's section, the page glides until the whole section is centered.
+  // It only pulls onward, never back to the section being left. If a section is taller than the screen (phones), its top is used.
+  const collections = [...document.querySelectorAll(".collection")];
   let rest = scrollY; // where the page last stopped
   const magnet = () => {
     const from = rest, y = rest = scrollY;
     if (hero.classList.contains("menu-open") || y === from) return;
-    const room = innerHeight - bar.offsetHeight, box = collection.getBoundingClientRect(), spare = room - box.height, tall = spare < -2;
-    const target = Math.ceil(y + box.top - bar.offsetHeight - (tall ? 0 : spare / 2)), left = target - y;
-    if (Math.abs(left) < 3 || Math.abs(target - from) < 3) return; // already there, or leaving
-    if (tall && from > target) return; // phones: no pull when coming back up
-    if (Math.sign(target - from) !== Math.sign(y - from)) return; // moving away
-    const past = Math.sign(left) !== Math.sign(target - from);
-    if (Math.abs(left) > room * (past ? .3 : .8)) return; // too far
-    scrollTo({ top: target, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+    const room = innerHeight - bar.offsetHeight;
+    let best = null;
+    collections.forEach((section, i) => {
+      const box = section.getBoundingClientRect(), spare = room - box.height, tall = spare < -2;
+      const target = Math.ceil(y + box.top - bar.offsetHeight - (tall ? 0 : spare / 2)), left = target - y;
+      if (Math.abs(left) < 3 || Math.abs(target - from) < 3) return; // already there, or leaving
+      if (tall && from > target) return; // phones: no pull when coming back up
+      if (Math.sign(target - from) !== Math.sign(y - from)) return; // moving away
+      const past = Math.sign(left) !== Math.sign(target - from);
+      // Starts as soon as 5% of the screen shows the section. On phones, the second one waits, to leave time for the products above it.
+      if (Math.abs(left) > (past ? room * .3 : tall && i ? room * .35 : room - innerHeight * .05)) return;
+      if (best === null || Math.abs(left) < Math.abs(best - y)) best = target;
+    });
+    if (best !== null) scrollTo({ top: best, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
   };
   if ("onscrollend" in window) addEventListener("scrollend", magnet);
   else { let wait; addEventListener("scroll", () => { clearTimeout(wait); wait = setTimeout(magnet, 180); }, { passive: true }); }

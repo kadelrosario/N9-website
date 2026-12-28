@@ -6,7 +6,7 @@
 <title>N&ordm;9 homepage</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,400&family=Inter:wght@400;600&family=Playfair+Display:wght@500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,400&family=Inter:wght@400;600&family=Playfair+Display:wght@500;700&display=swap">
 <style>
   @property --left { syntax: "<color>"; inherits: false; initial-value: #000; }
   @property --right { syntax: "<color>"; inherits: false; initial-value: #000; }
@@ -119,8 +119,9 @@
   .pair img { display: block; width: 0; height: 100%; min-width: 0; object-fit: cover; }
   .pair .wide { flex: var(--wide) 0 0; } .pair .narrow { flex: calc(100 - var(--wide)) 0 0; }
   .women { --wide: 55.1; } .men { --wide: 57.7; }
-  .women .wide { object-position: 50% 21%; }
-  .women .narrow { object-position: 50% 50%; }
+  .pair.women { aspect-ratio: 876 / 323; } /* from the Figma frame */
+  .women .wide { object-position: 50% 27%; }
+  .women .narrow { object-position: 50% 9%; }
   .men .wide { object-position: 50% 50%; }
   .men .narrow { object-position: 50% 48%; }
   .products { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); padding: 0; margin: 0; list-style: none; background: #fff; }
@@ -133,18 +134,20 @@
   .tint { position: absolute; inset: 0; mix-blend-mode: multiply; }
   @media (max-width: 900px) { .products { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
   @media (max-width: 600px) {
-    .pair { display: block; aspect-ratio: auto; }
+    .pair, .pair.women { display: block; aspect-ratio: auto; }
     .pair .wide, .pair .narrow { width: 100%; height: auto; aspect-ratio: 4 / 5; }
     .products { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   }
   html:has(.menu-open) { overflow: hidden; scrollbar-gutter: stable; background: #1c1c1c; } /* the page does not scroll behind the menu */
-  /* DRAFT layout: video, 12 women's products, women photos, 12 men's products, men photos, 6 bags, sign-up. */
+  /* DRAFT layout: video, women photos, 6 women's products, 12 men's products, men photos, 6 bags, sign-up. */
   /* Text below the women and men photos. The whole block links to everything for that group. Sizes follow the 1142px-wide design. */
   .shop-link { display: block; padding: clamp(10px, .75vw, 18px) 1.25vw 1.6vw; background: #fff; color: #000; text-decoration: none; font-family: Inter, "Helvetica Neue", Arial, sans-serif; font-size: clamp(14px, .74vw, 18px); line-height: 1.6; }
   .shop-link strong, .shop-link span { display: block; }
   .shop-link strong { font-weight: 600; }
   .shop-link svg { width: 1.6em; height: .74em; margin-left: .45em; vertical-align: -.06em; overflow: visible; fill: none; stroke: currentColor; stroke-width: 1.4; }
   .shop-link:focus-visible { outline: 2px solid #000; outline-offset: -4px; }
+  .shop-link.serif { font-family: "Playfair Display", "Bodoni Moda", Didot, serif; font-weight: 500; font-size: clamp(14px, .95vw, 20px); }
+  .shop-link.serif strong { font-weight: 700; }
   .row { padding-block: 3vw; }
   .row[data-list="bags"] { padding-bottom: 0; } /* keeps the text close to the bags */
   .row[data-list="bags"] + .shop-link { padding-bottom: clamp(32px, 3vw, 72px); }
@@ -207,14 +210,14 @@
     </div>
   </div>
 </main>
-<ul class="products row" data-list="women" aria-label="Women's products"></ul>
 <section class="pair women" aria-label="Women">
   <img class="wide" src="homepage-assets/women-1.jpg" width="1700" height="2549" loading="lazy" alt="Woman in gold-framed glasses, hoop earrings and pale fur">
   <img class="narrow" src="homepage-assets/women-2.jpg" width="1700" height="2125" loading="lazy" alt="Woman in a pink silk dress and pale pink fur coat">
 </section>
-<a class="shop-link" href="products.html?group=Women&amp;type=All">
-  <strong>SHOP WOMEN <svg viewBox="0 0 26 12" aria-hidden="true"><path d="M0 6h24M19 1l5 5-5 5"/></svg></strong>
-  <span>Explore our carefully curated selection of timeless fashion, contemporary essentials, and refined accessories</span>
+<ul class="products" data-list="women" aria-label="Women's products"></ul>
+<a class="shop-link serif" href="products.html?group=Women&amp;type=All">
+  <strong>SHOP OUR COLLECTION</strong>
+  <span>Discover pieces that complement your style and elevate your everyday wardrobe.</span>
 </a>
 <ul class="products row" data-list="men" aria-label="Men's products"></ul>
 <section class="pair men" aria-label="Men">
@@ -245,17 +248,11 @@
   const PICKS = {
     women: [
       {"src":"https://cdn.dummyjson.com/product-images/womens-dresses/corset-with-black-skirt/1.webp","group":"Women","type":"Gowns","size":1.08},
-      {"src":"https://images.unsplash.com/photo-1789110519471-74ac17dd1cf6?w=400&q=80&auto=format","group":"Women","type":"Shoes","size":0.85,"parts":[{"zoom":[50,50,1.02],"ratio":0.6666666666666666}]},
-      {"src":"https://cdn.dummyjson.com/product-images/tops/short-frock/1.webp","group":"Women","type":"Dresses","size":1.25,"filter":"grayscale(1) brightness(1.75)","tint":"#8a2440"},
-      {"src":"https://cdn.dummyjson.com/product-images/tops/gray-dress/1.webp","group":"Women","type":"Gowns","size":1.08,"filter":"grayscale(1) brightness(1.18)","tint":"#e6c998"},
-      {"src":"https://images.unsplash.com/photo-1640901555383-7335ec5a6476?w=700&q=80&auto=format","group":"Women","type":"Bags","size":0.82,"parts":[{"clip":"polygon(evenodd,48.13% 6.94%,50.46% 7.17%,52.04% 7.83%,53.54% 8.72%,54.96% 9.83%,56.29% 11.28%,58.13% 14.06%,58.21% 14.39%,58.96% 15.61%,59.88% 18.06%,59.96% 18.61%,60.12% 18.83%,60.21% 19.61%,60.54% 20.5%,60.62% 21.28%,61.04% 22.72%,61.21% 23.94%,61.54% 24.94%,61.71% 26.5%,61.88% 26.83%,61.88% 27.61%,62.04% 27.94%,62.04% 28.72%,62.29% 30.28%,62.46% 32.83%,63.29% 33.83%,64.21% 33.39%,64.79% 33.39%,65.21% 33.5%,65.46% 33.83%,66.63% 33.61%,66.71% 33.72%,68.79% 33.72%,69.38% 33.94%,70.71% 33.94%,70.88% 34.17%,71.13% 34.06%,74.21% 34.17%,75.04% 34.28%,75.79% 34.83%,75.96% 34.61%,76.29% 34.72%,76.88% 35.5%,77.21% 36.5%,77.38% 37.61%,77.38% 39.5%,77.21% 39.94%,77.21% 40.72%,76.96% 41.06%,76.88% 42.5%,77.21% 43.39%,77.88% 47.06%,78.04% 47.39%,78.04% 48.06%,78.21% 48.39%,78.21% 49.39%,78.38% 49.72%,78.54% 51.83%,78.71% 52.39%,78.88% 55.28%,79.21% 57.39%,79.29% 58.5%,79.21% 58.72%,79.38% 59.39%,79.54% 62.72%,79.71% 63.72%,79.71% 65.06%,79.88% 65.61%,79.88% 67.28%,79.96% 67.39%,80.38% 76.06%,80.46% 76.17%,80.46% 79.28%,80.54% 79.39%,80.46% 82.83%,80.04% 85.94%,79.79% 86.61%,79.79% 87.06%,79.21% 88.5%,78.13% 89.39%,77.79% 89.39%,77.21% 90.06%,75.71% 90.06%,75.38% 90.28%,74.63% 90.06%,73.88% 90.17%,72.04% 90.06%,71.46% 90.72%,70.46% 91.39%,69.29% 91.5%,68.79% 92.28%,66.71% 92.28%,66.63% 92.39%,64.29% 92.5%,63.71% 93.28%,63.54% 93.72%,62.96% 94.39%,62.13% 94.94%,61.63% 94.94%,61.21% 95.5%,60.12% 95.5%,58.71% 95.17%,58.54% 94.94%,56.71% 94.72%,54.87% 94.06%,52.88% 93.72%,52.38% 93.39%,51.71% 93.39%,50.79% 92.94%,50.13% 92.94%,49.88% 92.72%,46.46% 92.06%,46.29% 91.83%,44.96% 91.72%,43.54% 91.28%,42.54% 91.17%,42.13% 90.83%,41.38% 90.83%,39.88% 90.28%,38.63% 90.17%,38.13% 89.83%,37.21% 89.72%,36.13% 89.39%,35.88% 89.17%,34.79% 89.06%,33.71% 88.61%,33.46% 88.72%,32.54% 88.28%,31.04% 88.06%,30.54% 87.72%,30.13% 87.72%,29.79% 87.5%,28.79% 87.28%,28.38% 86.83%,27.96% 86.72%,27.54% 86.06%,27.38% 86.06%,27.13% 85.72%,27.21% 85.5%,26.79% 84.72%,26.38% 83.06%,26.29% 80.5%,26.21% 80.39%,26.46% 74.28%,26.63% 73.5%,26.63% 72.28%,26.88% 70.28%,26.79% 69.28%,26.96% 69.06%,26.96% 68.61%,26.71% 68.28%,26.54% 67.61%,26.54% 65.17%,26.71% 63.61%,26.88% 63.06%,26.88% 62.17%,27.13% 60.94%,27.21% 59.17%,27.71% 55.5%,27.63% 54.94%,27.71% 54.83%,27.38% 53.72%,27.46% 53.5%,27.38% 52.39%,27.71% 48.83%,27.88% 48.06%,28.04% 45.72%,28.21% 45.17%,28.46% 42.72%,28.63% 42.06%,28.71% 40.61%,29.04% 39.17%,29.21% 37.17%,29.63% 34.83%,29.96% 34.06%,30.38% 33.61%,31.13% 33.28%,31.71% 33.28%,31.96% 33.06%,32.38% 33.06%,33.13% 32.61%,33.88% 32.61%,34.79% 32.17%,36.79% 32.28%,37.21% 32.06%,37.54% 32.39%,37.79% 32.06%,38.29% 32.06%,38.46% 32.28%,38.71% 31.94%,40.29% 31.94%,40.71% 31.39%,40.54% 30.17%,40.54% 28.83%,40.21% 24.5%,40.13% 21.06%,40.21% 20.94%,40.29% 17.28%,40.46% 16.61%,40.54% 15.39%,40.71% 15.06%,40.96% 13.72%,41.46% 12.17%,42.29% 10.61%,43.96% 8.61%,45.13% 7.83%,46.38% 7.28%,47.21% 7.06%,48.04% 7.06%,48.13% 6.94%,47.29% 10.06%,49.38% 10.17%,49.63% 10.39%,50.29% 10.39%,51.29% 11.06%,51.54% 11.06%,51.88% 11.5%,52.71% 12.06%,53.21% 12.83%,53.46% 12.83%,54.87% 14.72%,55.96% 16.61%,56.04% 17.06%,56.38% 17.5%,56.54% 18.17%,56.79% 18.5%,57.29% 20.28%,57.29% 20.61%,57.54% 21.17%,57.63% 22.06%,57.88% 22.72%,58.21% 24.61%,58.29% 25.72%,58.46% 26.17%,58.46% 26.83%,58.79% 28.17%,59.04% 30.17%,59.38% 31.17%,59.29% 32.06%,59.46% 32.61%,59.13% 33.06%,58.63% 33.17%,56.88% 33.06%,56.54% 33.28%,56.38% 33.06%,56.04% 33.06%,55.63% 33.5%,54.96% 33.61%,54.71% 33.28%,54.37% 33.61%,53.79% 32.94%,53.29% 33.06%,52.04% 32.94%,51.88% 33.17%,51.54% 33.17%,51.13% 32.61%,50.63% 32.5%,49.63% 32.5%,49.38% 32.72%,49.13% 32.72%,48.88% 32.39%,48.38% 32.28%,48.13% 32.28%,47.88% 32.5%,47.63% 32.39%,47.38% 32.5%,45.88% 32.06%,45.04% 32.06%,44.46% 32.39%,43.96% 32.28%,43.63% 31.83%,43.79% 29.61%,43.63% 27.61%,43.46% 27.17%,43.46% 25.17%,43.13% 21.28%,43.29% 16.5%,43.54% 15.72%,43.71% 14.17%,44.29% 12.39%,45.71% 10.72%,46.13% 10.61%,46.71% 10.17%,47.21% 10.17%,47.29% 10.06%,48.13% 6.94%)","zoom":[53.375,51.22,1.435670900055218],"ratio":1.3333333333333333}]},
-      {"src":"https://cdn.dummyjson.com/product-images/womens-dresses/black-women's-gown/1.webp","group":"Women","type":"Gowns","size":1.08},
-      {"src":"https://images.unsplash.com/photo-1761646238176-b480909e6ba6?w=700&q=80&auto=format","group":"Women","type":"Bags","size":0.9,"filter":"brightness(1.1)","parts":[{"zoom":[48,50,2.05],"ratio":1.5}]},
-      {"src":"https://cdn.dummyjson.com/product-images/womens-dresses/corset-leather-with-skirt/1.webp","group":"Women","type":"Gowns","size":1.08,"filter":"grayscale(1) brightness(3.1)","tint":"#2c3a6b"},
       {"src":"https://cdn.dummyjson.com/product-images/womens-shoes/golden-shoes-woman/1.webp","group":"Women","type":"Shoes","size":1.1},
       {"src":"https://cdn.dummyjson.com/product-images/womens-dresses/dress-pea/1.webp","group":"Women","type":"Dresses","size":1.08},
-      {"src":"https://cdn.dummyjson.com/product-images/womens-jewellery/green-crystal-earring/1.webp","group":"Women","type":"Jewelry & Watches","size":0.9},
-      {"src":"https://cdn.dummyjson.com/product-images/womens-dresses/corset-leather-with-skirt/1.webp","group":"Women","type":"Gowns","size":1.08,"filter":"grayscale(1) brightness(3.1)","tint":"#1f7a80"}
+      {"src":"https://images.unsplash.com/photo-1640901555383-7335ec5a6476?w=700&q=80&auto=format","group":"Women","type":"Bags","size":0.82,"parts":[{"clip":"polygon(evenodd,48.13% 6.94%,50.46% 7.17%,52.04% 7.83%,53.54% 8.72%,54.96% 9.83%,56.29% 11.28%,58.13% 14.06%,58.21% 14.39%,58.96% 15.61%,59.88% 18.06%,59.96% 18.61%,60.12% 18.83%,60.21% 19.61%,60.54% 20.5%,60.62% 21.28%,61.04% 22.72%,61.21% 23.94%,61.54% 24.94%,61.71% 26.5%,61.88% 26.83%,61.88% 27.61%,62.04% 27.94%,62.04% 28.72%,62.29% 30.28%,62.46% 32.83%,63.29% 33.83%,64.21% 33.39%,64.79% 33.39%,65.21% 33.5%,65.46% 33.83%,66.63% 33.61%,66.71% 33.72%,68.79% 33.72%,69.38% 33.94%,70.71% 33.94%,70.88% 34.17%,71.13% 34.06%,74.21% 34.17%,75.04% 34.28%,75.79% 34.83%,75.96% 34.61%,76.29% 34.72%,76.88% 35.5%,77.21% 36.5%,77.38% 37.61%,77.38% 39.5%,77.21% 39.94%,77.21% 40.72%,76.96% 41.06%,76.88% 42.5%,77.21% 43.39%,77.88% 47.06%,78.04% 47.39%,78.04% 48.06%,78.21% 48.39%,78.21% 49.39%,78.38% 49.72%,78.54% 51.83%,78.71% 52.39%,78.88% 55.28%,79.21% 57.39%,79.29% 58.5%,79.21% 58.72%,79.38% 59.39%,79.54% 62.72%,79.71% 63.72%,79.71% 65.06%,79.88% 65.61%,79.88% 67.28%,79.96% 67.39%,80.38% 76.06%,80.46% 76.17%,80.46% 79.28%,80.54% 79.39%,80.46% 82.83%,80.04% 85.94%,79.79% 86.61%,79.79% 87.06%,79.21% 88.5%,78.13% 89.39%,77.79% 89.39%,77.21% 90.06%,75.71% 90.06%,75.38% 90.28%,74.63% 90.06%,73.88% 90.17%,72.04% 90.06%,71.46% 90.72%,70.46% 91.39%,69.29% 91.5%,68.79% 92.28%,66.71% 92.28%,66.63% 92.39%,64.29% 92.5%,63.71% 93.28%,63.54% 93.72%,62.96% 94.39%,62.13% 94.94%,61.63% 94.94%,61.21% 95.5%,60.12% 95.5%,58.71% 95.17%,58.54% 94.94%,56.71% 94.72%,54.87% 94.06%,52.88% 93.72%,52.38% 93.39%,51.71% 93.39%,50.79% 92.94%,50.13% 92.94%,49.88% 92.72%,46.46% 92.06%,46.29% 91.83%,44.96% 91.72%,43.54% 91.28%,42.54% 91.17%,42.13% 90.83%,41.38% 90.83%,39.88% 90.28%,38.63% 90.17%,38.13% 89.83%,37.21% 89.72%,36.13% 89.39%,35.88% 89.17%,34.79% 89.06%,33.71% 88.61%,33.46% 88.72%,32.54% 88.28%,31.04% 88.06%,30.54% 87.72%,30.13% 87.72%,29.79% 87.5%,28.79% 87.28%,28.38% 86.83%,27.96% 86.72%,27.54% 86.06%,27.38% 86.06%,27.13% 85.72%,27.21% 85.5%,26.79% 84.72%,26.38% 83.06%,26.29% 80.5%,26.21% 80.39%,26.46% 74.28%,26.63% 73.5%,26.63% 72.28%,26.88% 70.28%,26.79% 69.28%,26.96% 69.06%,26.96% 68.61%,26.71% 68.28%,26.54% 67.61%,26.54% 65.17%,26.71% 63.61%,26.88% 63.06%,26.88% 62.17%,27.13% 60.94%,27.21% 59.17%,27.71% 55.5%,27.63% 54.94%,27.71% 54.83%,27.38% 53.72%,27.46% 53.5%,27.38% 52.39%,27.71% 48.83%,27.88% 48.06%,28.04% 45.72%,28.21% 45.17%,28.46% 42.72%,28.63% 42.06%,28.71% 40.61%,29.04% 39.17%,29.21% 37.17%,29.63% 34.83%,29.96% 34.06%,30.38% 33.61%,31.13% 33.28%,31.71% 33.28%,31.96% 33.06%,32.38% 33.06%,33.13% 32.61%,33.88% 32.61%,34.79% 32.17%,36.79% 32.28%,37.21% 32.06%,37.54% 32.39%,37.79% 32.06%,38.29% 32.06%,38.46% 32.28%,38.71% 31.94%,40.29% 31.94%,40.71% 31.39%,40.54% 30.17%,40.54% 28.83%,40.21% 24.5%,40.13% 21.06%,40.21% 20.94%,40.29% 17.28%,40.46% 16.61%,40.54% 15.39%,40.71% 15.06%,40.96% 13.72%,41.46% 12.17%,42.29% 10.61%,43.96% 8.61%,45.13% 7.83%,46.38% 7.28%,47.21% 7.06%,48.04% 7.06%,48.13% 6.94%,47.29% 10.06%,49.38% 10.17%,49.63% 10.39%,50.29% 10.39%,51.29% 11.06%,51.54% 11.06%,51.88% 11.5%,52.71% 12.06%,53.21% 12.83%,53.46% 12.83%,54.87% 14.72%,55.96% 16.61%,56.04% 17.06%,56.38% 17.5%,56.54% 18.17%,56.79% 18.5%,57.29% 20.28%,57.29% 20.61%,57.54% 21.17%,57.63% 22.06%,57.88% 22.72%,58.21% 24.61%,58.29% 25.72%,58.46% 26.17%,58.46% 26.83%,58.79% 28.17%,59.04% 30.17%,59.38% 31.17%,59.29% 32.06%,59.46% 32.61%,59.13% 33.06%,58.63% 33.17%,56.88% 33.06%,56.54% 33.28%,56.38% 33.06%,56.04% 33.06%,55.63% 33.5%,54.96% 33.61%,54.71% 33.28%,54.37% 33.61%,53.79% 32.94%,53.29% 33.06%,52.04% 32.94%,51.88% 33.17%,51.54% 33.17%,51.13% 32.61%,50.63% 32.5%,49.63% 32.5%,49.38% 32.72%,49.13% 32.72%,48.88% 32.39%,48.38% 32.28%,48.13% 32.28%,47.88% 32.5%,47.63% 32.39%,47.38% 32.5%,45.88% 32.06%,45.04% 32.06%,44.46% 32.39%,43.96% 32.28%,43.63% 31.83%,43.79% 29.61%,43.63% 27.61%,43.46% 27.17%,43.46% 25.17%,43.13% 21.28%,43.29% 16.5%,43.54% 15.72%,43.71% 14.17%,44.29% 12.39%,45.71% 10.72%,46.13% 10.61%,46.71% 10.17%,47.21% 10.17%,47.29% 10.06%,48.13% 6.94%)","zoom":[53.375,51.22,1.435670900055218],"ratio":1.3333333333333333}]},
+      {"src":"https://cdn.dummyjson.com/product-images/womens-dresses/corset-leather-with-skirt/1.webp","group":"Women","type":"Gowns","size":1.08,"filter":"grayscale(1) brightness(3.1)","tint":"#2c3a6b"},
+      {"src":"https://cdn.dummyjson.com/product-images/womens-jewellery/green-crystal-earring/1.webp","group":"Women","type":"Jewelry & Watches","size":0.9}
     ],
     men: [
       {"src":"saved-products/suits/navy-pinstripe-front.jpg","group":"Men","type":"Suits","size":0.95,"parts":[{"zoom":[50,50,1],"ratio":0.75}],"filter":"brightness(1.115)"},

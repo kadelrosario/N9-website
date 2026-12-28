@@ -148,7 +148,7 @@
   .shop-link strong { font-weight: 600; }
   .shop-link svg { width: 1.6em; height: .74em; margin-left: .45em; vertical-align: -.06em; overflow: visible; fill: none; stroke: currentColor; stroke-width: 1.4; }
   .shop-link:focus-visible { outline: 2px solid #000; outline-offset: -4px; }
-  /* Computers: photos, products and text fit together under the top bar, so the magnet can show the whole section. */
+  /* Computers: photos, products and text fit together under the top bar. */
   @media (min-width: 901px) and (min-height: 520px) {
     .collection { --bar: calc(clamp(13px, 1vw, 25px) * 2 + clamp(26px, 1.75vw, 32px)); display: flex; flex-direction: column; height: min(64.5vw, 100vh - var(--bar)); height: min(64.5vw, 100svh - var(--bar)); background: #fff; }
     .collection .pair { flex: 323 0 0; min-height: 0; aspect-ratio: auto; }
@@ -415,30 +415,6 @@
     video.addEventListener("timeupdate", () => setScene(video.currentTime));
   }
 
-  // Magnet: when scrolling stops on the way to the women's or men's section, the page glides until the whole section is centered.
-  // It only pulls onward, never back to the section being left. If a section is taller than the screen (phones), its top is used.
-  const collections = [...document.querySelectorAll(".collection")];
-  let rest = scrollY; // where the page last stopped
-  const magnet = () => {
-    const from = rest, y = rest = scrollY;
-    if (hero.classList.contains("menu-open") || y === from) return;
-    const room = innerHeight - bar.offsetHeight;
-    let best = null;
-    collections.forEach((section, i) => {
-      const box = section.getBoundingClientRect(), spare = room - box.height, tall = spare < -2;
-      const target = Math.ceil(y + box.top - bar.offsetHeight - (tall ? 0 : spare / 2)), left = target - y;
-      if (Math.abs(left) < 3 || Math.abs(target - from) < 3) return; // already there, or leaving
-      if (tall && from > target) return; // phones: no pull when coming back up
-      if (Math.sign(target - from) !== Math.sign(y - from)) return; // moving away
-      const past = Math.sign(left) !== Math.sign(target - from);
-      // Starts as soon as 5% of the screen shows the section. On phones, the second one waits, to leave time for the products above it.
-      if (Math.abs(left) > (past ? room * .3 : tall && i ? room * .35 : room - innerHeight * .05)) return;
-      if (best === null || Math.abs(left) < Math.abs(best - y)) best = target;
-    });
-    if (best !== null) scrollTo({ top: best, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
-  };
-  if ("onscrollend" in window) addEventListener("scrollend", magnet);
-  else { let wait; addEventListener("scroll", () => { clearTimeout(wait); wait = setTimeout(magnet, 180); }, { passive: true }); }
 </script>
 </body>
 </html>

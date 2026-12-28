@@ -72,8 +72,7 @@
   .tools { position: absolute; right: 2.65vw; top: clamp(14px, 1.5vw, 36px); display: flex; align-items: center; gap: clamp(16px, 1.4vw, 26px); }
   .search { display: flex; gap: clamp(8px, .55vw, 10px); min-width: 0; height: clamp(26px, 1.75vw, 32px); }
   .search input { width: clamp(160px, 11.5vw, 245px); padding: 0 .2em !important; border-bottom: 1px solid currentColor !important; border-radius: 0; background: none !important; font-size: clamp(13px, .85vw, 15px) !important; -webkit-appearance: none; appearance: none; }
-  .search button { padding: 0 1.5em !important; border-radius: 99px; background: #fff !important; color: #000 !important; transition: background-color var(--fade) ease, color var(--fade) ease, opacity .2s; font-size: clamp(12px, .85vw, 15px) !important; }
-  .search[data-tone="black"] button { background: #000 !important; color: #fff !important; } /* light background */
+  .bar .search button { font-family: "Playfair Display", "Bodoni Moda", Didot, serif; font-weight: 500; font-size: clamp(14px, 1vw, 18px); } /* only the word, same as Login and My Cart; it takes the color of the line */
   .account { display: flex; gap: clamp(14px, 1.2vw, 22px); font-size: clamp(14px, 1vw, 18px); }
   .account button { line-height: 1.54; }
   .account { transition: opacity .4s ease, visibility .4s; }
@@ -113,7 +112,7 @@
     .account { gap: 10px; font-size: 13px; }
     .search { gap: 6px; flex: 1 1 170px; }
     .search input { width: auto; flex: 1 1 0; min-width: 0; }
-    .search button { padding: 0 1em !important; }
+    .bar .search button { font-size: 13px; }
   }
   /* Sections after the video. The two-photo sections are 651 x 366 in the design, the product grid is 652 x 271. */
   .pair { display: flex; aspect-ratio: 651 / 366; background: #fff; }

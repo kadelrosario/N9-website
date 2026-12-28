@@ -76,6 +76,8 @@
   .search[data-tone="black"] button { background: #000 !important; color: #fff !important; } /* light background */
   .account { display: flex; gap: clamp(14px, 1.2vw, 22px); font-size: clamp(14px, 1vw, 18px); }
   .account button { line-height: 1.54; }
+  .account { transition: opacity .4s ease, visibility .4s; }
+  .menu-open .account { opacity: 0; visibility: hidden; } /* not shown on the menu screen */
   .bar button:hover { opacity: .7; }
   .bar :focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
   .search input:focus-visible { outline: none; box-shadow: 0 1px 0 currentColor; } /* the line gets thicker while typing */

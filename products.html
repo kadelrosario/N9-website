@@ -150,7 +150,9 @@
   const group = ORDER[q.get("group")] ? q.get("group") : "Women";
   const wide = both ? null : { All: ORDER[group], Clothing: CLOTHING[group] }[q.get("type")]; // "All" and "Clothing" show several sub-categories
   const type = wide ? q.get("type") : ORDER[group].includes(q.get("type")) ? q.get("type") : ORDER[group][0];
-  const found = PRODUCTS.filter(p => (both || p.categories[0].name === group) && (wide || [type]).includes(p.categories[1].name));
+  const KINDS = { Parfum: "Parfum", EDP: "Eau de Parfum", EDT: "Eau de Toilette", EDC: "Eau de Cologne" }; // perfume types
+  const kind = type === "Perfume" && Object.hasOwn(KINDS, q.get("kind")) ? q.get("kind") : null;
+  const found = PRODUCTS.filter(p => (!kind || p.perfume_type === kind) && (both || p.categories[0].name === group) && (wide || [type]).includes(p.categories[1].name));
 
   // Mix the list so color versions of the same item are not all side by side.
   const sets = new Map();
@@ -217,11 +219,11 @@
     li.append(frame); // picture only: no name or price on the page
     return li;
   }
-  document.title = both ? `All ${type.toLowerCase()}` : `${type} for ${group}`;
-  $("title").textContent = both ? `All ${type.toLowerCase()}` : `${group}: ${type}`;
+  document.title = kind ? KINDS[kind] + (both ? "" : " for " + group) : both ? `All ${type.toLowerCase()}` : `${type} for ${group}`;
+  $("title").textContent = kind ? (both ? "" : group + ": ") + KINDS[kind] : both ? `All ${type.toLowerCase()}` : `${group}: ${type}`;
   $("count").textContent = `${found.length} products`;
-  const tabs = both ? [["All", "Both", type], ["Women", "Women", type], ["Men", "Men", type]] : ["All", "Clothing", ...ORDER[group]].map(t => [t, group, t]);
-  $("types").append(...tabs.map(([t, g, kind]) => { const a = el("a", "", t); a.href = "?" + new URLSearchParams({ group: g, type: kind }); if (both ? g === "Both" : t === type) a.setAttribute("aria-current", "page"); return a; }));
+  const tabs = both || kind ? [["All", "Both", type], ["Women", "Women", type], ["Men", "Men", type]] : ["All", "Clothing", ...ORDER[group]].map(t => [t, group, t]);
+  $("types").append(...tabs.map(([t, g, sub]) => { const a = el("a", "", t); a.href = "?" + new URLSearchParams({ group: g, type: sub, ...(kind && { kind }) }); if (both ? g === "Both" : kind ? g === group : t === type) a.setAttribute("aria-current", "page"); return a; }));
   $("grid").append(...mixed.map(card));
 
   // Menu screen: opens over this page, and Back closes it again.

@@ -81,10 +81,11 @@
   /* Added: the + turns into a tick for a moment. */
   .add.done::before { display: none; } .add.done::after { width: 26%; height: 46%; border: solid #1c1c1c; border-width: 0 max(1.5px, .45cqw) max(1.5px, .45cqw) 0; border-radius: 0; background: none; rotate: 45deg; translate: -50% -60%; transition: none; }
   .info button:focus-visible { outline: 2px solid #f5f1ea; outline-offset: 2px; }
-  .frame.open .info, .frame:has(:focus-visible) .info { transform: none; }
+  .frame:has(:focus-visible) .info { transform: none; }
   .frame:has(:focus-visible) .arrow { opacity: 1; }
   @media (hover: hover) { .frame:hover .info { transform: none; } .frame:hover .arrow { opacity: 1; } }
-  @media (hover: none) { .arrow { opacity: 1; } }
+  /* Phones and tablets: pictures and arrows only. The name, price and sizes show on computers and laptops. */
+  @media (hover: none), (pointer: coarse) { .info { display: none; } .arrow { opacity: 1; } }
 
   /* All products of women or men: a wall of small pictures, images only. */
   .grid.wall { grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 6px; }
@@ -264,13 +265,6 @@
     buy.append(sizes, add);
     info.append(el("p", "", name), price, buy);
     frame.append(info);
-    // Touch screens have no hover: a tap on the picture shows or hides the name and price.
-    frame.addEventListener("click", event => {
-      if (!matchMedia("(hover: none)").matches || event.target.closest(".arrow, .info")) return;
-      const open = !frame.classList.contains("open");
-      for (const other of document.querySelectorAll(".frame.open")) other.classList.remove("open");
-      frame.classList.toggle("open", open);
-    });
     li.append(frame);
     return li;
   }

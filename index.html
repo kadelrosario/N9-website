@@ -76,7 +76,7 @@
     <form class="search" role="search"><input type="search" aria-label="Search the store" autocomplete="off"><button type="submit">Search</button></form>
     <!-- Sub-categories: the same names as in saved-products/products.json -->
     <ul class="menu">
-      <li><button type="button" aria-expanded="true">Womens<span class="sign"></span></button>
+      <li><button type="button" aria-expanded="false">Womens<span class="sign"></span></button>
         <div class="fold"><ul>
           <li><a href="products.html?group=Women&amp;type=All">View all</a></li>
           <li><a href="products.html?group=Women&amp;type=Gowns">Gowns</a></li>
@@ -115,12 +115,13 @@
 </div>
 <script>
   document.getElementById("bag").textContent = `Bag [${JSON.parse(sessionStorage.getItem("n9-bag") || "[]").length}]`; // filled on the product page
-  // One category open at a time; clicking the open one closes it.
+  // All categories start closed, also when coming back with the Back button. One open at a time; clicking the open one closes it.
   const heads = [...document.querySelectorAll(".menu > li > button")];
   for (const b of heads) b.addEventListener("click", () => {
     const open = b.getAttribute("aria-expanded") !== "true";
     for (const other of heads) other.setAttribute("aria-expanded", other === b && open);
   });
+  addEventListener("pageshow", event => { if (event.persisted) for (const b of heads) b.setAttribute("aria-expanded", false); });
   document.querySelector(".search").addEventListener("submit", event => event.preventDefault()); // not connected yet
 
   // Keep the video running: no controls, and restart it if the browser pauses it.

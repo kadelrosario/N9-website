@@ -24,7 +24,7 @@
   :focus-visible { outline: 1px solid currentColor; outline-offset: 4px; }
 
   .page { display: flex; align-items: flex-start; }
-  .side { position: sticky; top: 0; height: 100vh; height: 100svh; flex: none; display: flex; flex-direction: column; width: 20%; padding: calc(38 * var(--u)) calc(34 * var(--u)) calc(62 * var(--u)) calc(34 * var(--u)); overflow-y: auto; scrollbar-width: none; }
+  .side { position: sticky; top: 0; height: 100vh; height: 100svh; flex: none; display: flex; flex-direction: column; width: 15%; min-width: 184px; padding: calc(38 * var(--u)) 1.1vw calc(62 * var(--u)); overflow-y: auto; scrollbar-width: none; }
   .side::-webkit-scrollbar { display: none; }
   .logo { flex: none; display: block; width: calc(71 * var(--u)); aspect-ratio: 1246 / 624; background: #000; -webkit-mask: var(--logo) center / 100% 100% no-repeat; mask: var(--logo) center / 100% 100% no-repeat; }
   .search { flex: none; display: flex; align-items: flex-end; gap: calc(10 * var(--u)); margin: calc(17 * var(--u)) 0 calc(24 * var(--u)); font-size: max(12px, 15 * var(--u)); }
@@ -42,7 +42,7 @@
   [aria-expanded="true"] .sign::before, [aria-expanded="true"] .sign::after { transform: none; }
   .fold { display: grid; grid-template-rows: 0fr; visibility: hidden; transition: grid-template-rows .35s ease, visibility 0s .35s; }
   [aria-expanded="true"] + .fold { grid-template-rows: 1fr; visibility: visible; transition: grid-template-rows .35s ease; }
-  .fold ul { min-height: 0; overflow: hidden; list-style: none; padding: 0 0 0 calc(30 * var(--u)); font-size: max(12px, 15 * var(--u)); }
+  .fold ul { min-height: 0; overflow: hidden; list-style: none; padding: 0 0 0 1vw; font-size: max(12px, 15 * var(--u)); }
   .fold li { display: flex; align-items: center; min-height: calc(25.7 * var(--u)); }
   .fold li:last-child { margin-bottom: calc(11 * var(--u)); }
   .single { flex: none; align-self: flex-start; }
@@ -53,9 +53,9 @@
   .fold a[aria-current] { text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; }
   .hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
-  /* Products: 3 in a row. */
-  main { flex: 1; min-width: 0; padding: 4.3vw 5vw; }
-  .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2.8vw 5.2vw; list-style: none; padding: 0; }
+  /* Products: 5 in a row. */
+  main { flex: 1; min-width: 0; padding: 4.3vw 3vw; }
+  .grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 3px; list-style: none; padding: 0; }
   .frame { position: relative; container-type: inline-size; aspect-ratio: 328 / 384; overflow: hidden; background: #ece8e7; }
   .view { position: absolute; inset: 0; overflow: hidden; isolation: isolate; background: #ece8e7; }
   .pic { position: absolute; left: 50%; top: 50%; width: 115%; aspect-ratio: 1; translate: -50% -50%; isolation: isolate; }
@@ -68,7 +68,7 @@
   .arrow { position: absolute; top: 50%; z-index: 1; width: 44px; height: 44px; margin-top: -22px; font: 22px/44px Arial, sans-serif; text-align: center; opacity: 0; transition: opacity .2s; }
   .arrow.prev { left: 0; } .arrow.next { right: 0; }
   /* Name and price: slides up from the bottom of the card. */
-  .info { position: absolute; inset: auto 0 0; z-index: 2; background: #1c1c1c; color: #f5f1ea; font-size: max(15px, 19 * var(--u)); line-height: 1.35; transform: translateY(101%); transition: transform .4s cubic-bezier(.2, .7, .2, 1); }
+  .info { position: absolute; inset: auto 0 0; z-index: 2; background: #1c1c1c; color: #f5f1ea; font-size: clamp(13px, 5cqw, 20px); line-height: 1.35; transform: translateY(101%); transition: transform .4s cubic-bezier(.2, .7, .2, 1); }
   /* "Fine lines": name left, price right, then the sizes in one full-width row split by thin lines. Sizes are in cqw: a share of the card's width. */
   .title { display: flex; justify-content: space-between; gap: 4cqw; padding: max(9px, 3.4cqw) max(12px, 4.6cqw); }
   .title p:last-child { flex: none; }
@@ -89,8 +89,8 @@
   /* All products of women or men: a wall of small pictures, images only. */
   .grid.wall { grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 6px; }
 
-  /* Narrow windows: 2 in a row, so the panel does not cover the picture. */
-  @media (max-width: 1150px) { .grid:not(.wall) { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  /* Narrow windows: 3 in a row, so the panel does not cover the picture. */
+  @media (max-width: 1250px) { .grid:not(.wall) { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 
   /* Phones and small tablets: logo, search and menu, then the products 2 in a row. */
   @media (max-width: 900px) {
@@ -99,8 +99,8 @@
     .side { display: contents; font-size: 16px; }
     .logo { margin: 22px 20px 0; }
     .search { margin: 10px 20px 8px; } .search input { font-size: 16px; }
-    .menu { padding: 0 20px 12px; } .menu > li > button { min-height: 46px; } .fold li { min-height: 38px; } .fold a { padding: 8px 0; }
-    main { order: 1; flex: none; padding: 8px 20px; } .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    .menu { padding: 0 20px 12px; } .fold ul { padding-left: 30px; } .menu > li > button { min-height: 46px; } .fold li { min-height: 38px; } .fold a { padding: 8px 0; }
+    main { order: 1; flex: none; padding: 8px 20px; } .grid:not(.wall) { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 3px; }
     .grid.wall { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
     .info { font-size: 13px; line-height: 1.3; } .arrow { width: 36px; }
     .news { order: 2; margin: 24px 20px; }

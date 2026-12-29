@@ -69,17 +69,16 @@
   .arrow.prev { left: 0; } .arrow.next { right: 0; }
   /* Name and price: slides up from the bottom of the card. */
   .info { position: absolute; inset: auto 0 0; z-index: 2; padding: calc(13 * var(--u)) calc(18 * var(--u)); border-radius: 10px 10px 0 0; background: #1c1c1c; color: #f5f1ea; font-size: max(15px, 19 * var(--u)); line-height: 1.35; transform: translateY(101%); transition: transform .4s cubic-bezier(.2, .7, .2, 1); }
-  /* Sizes and the + button. Sizes are in cqw: a share of the card's width. */
-  .buy { display: flex; align-items: flex-end; justify-content: space-between; gap: 2cqw; margin-top: 2.2cqw; }
-  .sizes { display: flex; flex-wrap: wrap; gap: 1.9cqw; }
-  .sizes button { min-width: max(20px, 9.8cqw); height: max(24px, 8.6cqw); padding: 0 1.2cqw; border: 1px solid #f5f1ea; border-radius: 4px; background: #f5f1ea; color: #1c1c1c; font-size: clamp(11px, 4cqw, 17px); line-height: 1; text-align: center; white-space: nowrap; }
+  /* Name left, price right, sizes centered below. Sizes are in cqw: a share of the card's width. */
+  .title { display: flex; justify-content: space-between; gap: 4cqw; }
+  .title p:last-child { flex: none; }
+  .sizes { display: flex; flex-wrap: wrap; justify-content: center; gap: 2.4cqw; margin: 4cqw 0 1.5cqw; }
+  .sizes button { position: relative; min-width: max(24px, 10.2cqw); height: max(24px, 8.6cqw); padding: 0 1.2cqw; border-radius: 4px; background: #f5f1ea; color: #1c1c1c; font-size: clamp(11px, 4cqw, 17px); line-height: 1; text-align: center; white-space: nowrap; }
   .sizes .wide { padding: 0 3cqw; }
-  .sizes [aria-pressed="true"] { background: #1c1c1c; color: #f5f1ea; }
-  .add { position: relative; flex: none; width: max(24px, 8.6cqw); height: max(24px, 8.6cqw); border-radius: 50%; background: #f5f1ea; }
-  .add::before, .add::after { content: ""; position: absolute; left: 50%; top: 50%; width: 42%; height: max(1.5px, .45cqw); border-radius: 2px; background: #1c1c1c; translate: -50% -50%; }
-  .add::after { rotate: 90deg; }
-  /* Added: the + turns into a tick for a moment. */
-  .add.done::before { display: none; } .add.done::after { width: 26%; height: 46%; border: solid #1c1c1c; border-width: 0 max(1.5px, .45cqw) max(1.5px, .45cqw) 0; border-radius: 0; background: none; rotate: 45deg; translate: -50% -60%; transition: none; }
+  @media (hover: hover) { .sizes button:hover { background: #fff; } }
+  /* Added to the bag: the size shows a tick for a moment. */
+  .sizes .done { color: transparent; }
+  .sizes .done::after { content: ""; position: absolute; left: 50%; top: 50%; width: 7px; height: 13px; border: solid #1c1c1c; border-width: 0 1.5px 1.5px 0; rotate: 45deg; translate: -50% -60%; }
   .info button:focus-visible { outline: 2px solid #f5f1ea; outline-offset: 2px; }
   .frame:has(:focus-visible) .info { transform: none; }
   .frame:has(:focus-visible) .arrow { opacity: 1; }
@@ -103,7 +102,7 @@
     .menu { padding: 0 20px 12px; } .menu > li > button { min-height: 46px; } .fold li { min-height: 38px; } .fold a { padding: 8px 0; }
     main { order: 1; flex: none; padding: 8px 20px; } .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
     .grid.wall { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
-    .info { padding: 8px 10px 10px; font-size: 13px; line-height: 1.3; } .buy { margin-top: 6px; } .sizes { gap: 4px; } .sizes button { min-width: 28px; height: 28px; font-size: 12px; } .add { width: 40px; height: 40px; margin: -6px; border: 6px solid transparent; background-clip: padding-box; } .arrow { width: 36px; }
+    .info { padding: 8px 10px 10px; font-size: 13px; line-height: 1.3; } .arrow { width: 36px; }
     .news { order: 2; margin: 24px 20px; }
     .account { order: 3; margin-top: 0; padding: 0 20px 28px; } .account button { min-height: 40px; }
   }
@@ -148,7 +147,7 @@
         </ul></div></li>
     </ul>
     <button class="single news" type="button">News Letters</button>
-    <div class="account"><button class="single" type="button">Login</button><button class="single" type="button" id="bag">Bag [0]</button></div>
+    <div class="account"><button class="single" type="button">Login</button><button class="single" type="button" id="bag" aria-live="polite">Bag [0]</button></div>
   </div>
   <main>
     <h1 class="hidden" id="title"></h1>
@@ -244,26 +243,20 @@
     frame.append(arrow("prev", "‹", "Previous", -1), arrow("next", "›", "Next", 1));
     frame.prepend(shown);
     frame.addEventListener("pointerenter", () => { preload(1); preload(-1); }, { once: true });
-    const info = el("div", "info"), money = "$" + Number(p.product_data.price).toLocaleString("en-US");
-    const price = el("p", "", money), sizes = el("div", "sizes"), add = el("button", "add"), buy = el("div", "buy");
-    price.setAttribute("aria-live", "polite");
-    const all = p.product_data.options.Size;
-    let size = all.length === 1 ? all[0] : ""; // only one size: already chosen
-    for (const s of all) {
-      const b = el("button", s.length > 3 ? "wide" : "", s);
-      b.type = "button"; b.setAttribute("aria-label", "Size " + s); b.setAttribute("aria-pressed", s === size);
-      b.onclick = () => { size = s; price.textContent = money; for (const other of sizes.children) other.setAttribute("aria-pressed", other === b); };
+    const info = el("div", "info"), title = el("div", "title"), sizes = el("div", "sizes");
+    title.append(el("p", "", name), el("p", "", "$" + Number(p.product_data.price).toLocaleString("en-US")));
+    // Clicking a size puts the product in the bag in that size.
+    for (const size of p.product_data.options.Size) {
+      const b = el("button", size.length > 3 ? "wide" : "", size);
+      let timer;
+      b.type = "button"; b.setAttribute("aria-label", `Add ${name} to bag, size ${size}`);
+      b.onclick = () => {
+        addToBag({ id: p.id, size });
+        clearTimeout(timer); b.classList.add("done"); timer = setTimeout(() => b.classList.remove("done"), 1200);
+      };
       sizes.append(b);
     }
-    add.type = "button"; add.setAttribute("aria-label", "Add " + name + " to bag");
-    let timer;
-    add.onclick = () => {
-      clearTimeout(timer);
-      if (size) { addToBag({ id: p.id, size }); add.classList.add("done"); price.textContent = "Added to bag"; } else price.textContent = "Choose a size";
-      timer = setTimeout(() => { add.classList.remove("done"); price.textContent = money; }, 1500);
-    };
-    buy.append(sizes, add);
-    info.append(el("p", "", name), price, buy);
+    info.append(title, sizes);
     frame.append(info);
     li.append(frame);
     return li;

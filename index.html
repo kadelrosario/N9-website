@@ -107,13 +107,14 @@
         </ul></div></li>
     </ul>
     <button class="single news" type="button">News Letters</button>
-    <div class="account"><button class="single" type="button">Login</button><button class="single" type="button">Bag [0]</button></div>
+    <div class="account"><button class="single" type="button">Login</button><button class="single" type="button" id="bag">Bag [0]</button></div>
   </div>
   <div class="film">
     <video src="homepage-assets/hero.mp4" autoplay muted loop playsinline preload="auto" disablepictureinpicture tabindex="-1" aria-hidden="true"></video>
   </div>
 </div>
 <script>
+  document.getElementById("bag").textContent = `Bag [${JSON.parse(sessionStorage.getItem("n9-bag") || "[]").length}]`; // filled on the product page
   // One category open at a time; clicking the open one closes it.
   const heads = [...document.querySelectorAll(".menu > li > button")];
   for (const b of heads) b.addEventListener("click", () => {

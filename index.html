@@ -7,6 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400&display=swap">
+<link rel="stylesheet" href="bag.css">
 <style>
   /* One screen: menu on the left, looping video on the right. No other sections and no footer. */
   :root {
@@ -116,8 +117,8 @@
     <video src="homepage-assets/hero.mp4" autoplay muted loop playsinline preload="auto" disablepictureinpicture tabindex="-1" aria-hidden="true"></video>
   </div>
 </div>
+<script src="bag.js"></script>
 <script>
-  document.getElementById("bag").textContent = `Bag [${JSON.parse(sessionStorage.getItem("n9-bag") || "[]").length}]`; // filled on the product page
   // All categories start closed, also when coming back with the Back button. One open at a time; clicking the open one closes it.
   const heads = [...document.querySelectorAll(".menu > li > button")];
   for (const b of heads) b.addEventListener("click", () => {

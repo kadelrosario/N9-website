@@ -7,6 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400&display=swap">
+<link rel="stylesheet" href="bag.css">
 <style>
   /* Menu on the left (the same as on the homepage), products on the right. */
   :root {
@@ -59,15 +60,6 @@
   main { flex: 1; min-width: 0; padding: 0 3vw 4.3vw; }
   main::before { content: ""; display: block; position: sticky; top: 0; z-index: 3; height: max(4.3vw, 92 * var(--u)); background: #fff; } /* white strip behind Login and Bag */
   .grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 3px; list-style: none; padding: 0; }
-  .frame { position: relative; container-type: inline-size; aspect-ratio: 328 / 384; overflow: hidden; background: #ece8e7; }
-  .view { position: absolute; inset: 0; overflow: hidden; isolation: isolate; background: #ece8e7; }
-  .pic { position: absolute; left: 50%; top: 50%; width: 115%; aspect-ratio: 1; translate: -50% -50%; isolation: isolate; }
-  .pic.traced { width: 78%; aspect-ratio: 3 / 4; }
-  .pic.part { width: 100%; }
-  .pic.part.tall { width: 87.8%; } /* tall pictures: fit the height of the card */
-  .pic.blend { mix-blend-mode: multiply; }
-  .pic img { display: block; width: 100%; height: 100%; object-fit: fill; }
-  .tint { position: absolute; inset: 0; mix-blend-mode: multiply; }
   .arrow { position: absolute; top: 50%; z-index: 1; width: 44px; height: 44px; margin-top: -22px; font: 22px/44px Arial, sans-serif; text-align: center; opacity: 0; transition: opacity .2s; }
   .arrow.prev { left: 0; } .arrow.next { right: 0; }
   /* Name and price: slides up from the bottom of the card. */
@@ -161,6 +153,7 @@
   </main>
 </div>
 <script src="saved-products/products.js"></script>
+<script src="bag.js"></script>
 <script>
   const ORDER = {
     Women: ["Gowns", "Dresses", "Bags", "Shoes", "Jewelry & Watches", "Sunglasses", "Perfume"],
@@ -168,8 +161,6 @@
   };
   const CLOTHING = { Women: ["Gowns", "Dresses"], Men: ["Suits", "Tuxedos & Dinner Jackets", "Blazers & Jackets", "Shirts"] }; // what "Clothing" shows
   const $ = id => document.getElementById(id);
-  const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
-  const local = src => src.startsWith("http") ? src : "saved-products/" + src;
   const q = new URLSearchParams(location.search);
   const term = q.has("q") ? q.get("q").trim() : null; // words from the Search box
   // Search: every word must fit the product. Names, categories, colors and women/men count first; descriptions only help when nothing else fits.
@@ -241,29 +232,9 @@
     while (mixed.length < found.length) for (const list of people) if (list.length) mixed.push(list.shift());
   }
   if (hits) mixed.sort((a, b) => hits.get(b) - hits.get(a)); // best matches first
+  const first = mixed.findIndex(p => p.id === q.get("first")); // opened from "You might like": that product comes first
+  if (first > 0) mixed.unshift(...mixed.splice(first, 1));
 
-  // One product image: saved outline, zoom, color filter and tint.
-  function view(image, alt) {
-    const box = el("div", "view");
-    (image.parts || [image]).forEach((part, i) => {
-      const pic = el("div", "pic" + (image.parts ? " part" : part.clip ? " traced" : "")), img = el("img");
-      img.loading = "lazy"; img.alt = i ? "" : alt; img.src = local(image.small);
-      if (part.clip) img.style.clipPath = part.clip; if (part.blend || (image.parts && !part.clip)) pic.classList.add("blend");
-      if (part.ratio) pic.style.aspectRatio = part.ratio;
-      if (image.parts && part.ratio < .854) pic.classList.add("tall");
-      if (part.zoom) { const [x, y, z] = part.zoom; pic.style.transform = `translate(${(50 - x) * z + (part.dx || 0)}%, ${(50 - y) * z}%) scale(${z})`; }
-      if (image.filter) img.style.filter = image.filter;
-      pic.append(img);
-      if (image.tint) { const t = el("span", "tint"); t.style.background = image.tint; if (part.clip) t.style.clipPath = part.clip; else t.style.mask = `url("${local(image.small)}") center / 100% 100%`; pic.append(t); }
-      box.append(pic);
-    });
-    return box;
-  }
-  // Bag: kept until the browser tab is closed. Only the number shows for now; the bag page comes later.
-  const bag = JSON.parse(sessionStorage.getItem("n9-bag") || "[]");
-  const showBag = () => { $("bag").textContent = `Bag [${bag.length}]`; };
-  const addToBag = item => { bag.push(item); sessionStorage.setItem("n9-bag", JSON.stringify(bag)); showBag(); };
-  showBag();
   const wall = type === "All" || (both && type === "Perfume" && !kind); // the "View all" pages
   $("grid").classList.toggle("wall", wall);
   function card(p) {

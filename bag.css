@@ -34,15 +34,17 @@
 .bag-close { display: grid; place-items: center; width: 40px; height: 40px; margin-left: -8px; }
 .bag svg { display: block; }
 
-/* Your Bag keeps a fixed height, however many products are in it: only this list scrolls. It fills the free space on tall screens and never gets smaller than two products and a bit. */
-.bag .bag-list { flex: 1 0 21.5em; height: 0; display: grid; align-content: start; gap: 24px; font-size: max(12px, .9em); margin: 0 8px 0 var(--side); padding-right: calc(var(--side) - 8px); overflow-y: auto; scrollbar-width: thin; }
-.bag-list li { display: grid; grid-template-columns: 76px 1fr; gap: 18px; align-items: start; }
-.bag-list p { overflow-wrap: anywhere; }
+/* Your Bag always has room for exactly three products (--item high, --gap apart), however many are in it: only this list scrolls. */
+.bag { --item: 90px; --gap: 22px; }
+.bag .bag-list { height: calc(3 * var(--item) + 2 * var(--gap)); display: grid; align-content: start; grid-auto-rows: var(--item); gap: var(--gap); font-size: max(12px, .9em); margin: 0 8px 0 var(--side); padding-right: calc(var(--side) - 8px); overflow-y: auto; scroll-snap-type: y proximity; scrollbar-width: thin; }
+.bag-list li { display: grid; grid-template-columns: calc(var(--item) * .85) minmax(0, 1fr); gap: 18px; align-items: start; scroll-snap-align: start; }
+.bag-list .frame { height: var(--item); aspect-ratio: auto; }
+.bag-list p { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .bag-qty { display: flex; align-items: center; gap: 4px; }
 .bag-qty button { width: 24px; height: 22px; text-align: center; line-height: 1; }
 .bag-qty button:disabled { opacity: .3; cursor: default; }
 .bag-qty span { min-width: 1.4em; text-align: center; }
-.bag-remove { margin: 2px 0 0 -6px; padding: 6px; color: #e0322b; }
+.bag-remove { margin-left: 10px; padding: 4px 6px; color: #e0322b; }
 .bag-empty { margin: 0 var(--side); }
 
 .bag .bag-like { margin-right: 0; }
@@ -81,7 +83,7 @@
 .bag-end { padding-bottom: 20px; }
 
 /* Shorter computer screens: a little closer together, so the whole bag still fits. */
-@media (min-width: 901px) and (max-height: 960px) { .bag section { margin-top: 16px; } .bag .bag-list { flex-basis: 16.5em; } .bag h2 { margin-bottom: 12px; } }
+@media (min-width: 901px) and (max-height: 960px) { .bag section { margin-top: 16px; } .bag { --item: 84px; --gap: 14px; } .bag h2 { margin-bottom: 12px; } }
 @media (max-width: 900px) { .bag { --side: 20px; font-size: 15px; } .bag-code input { font-size: 16px; } .bag-qty button { width: 36px; height: 28px; } }
 /* Phones and tablets: "You might like" is swiped by finger, so no arrows and no counter. */
 @media (hover: none), (pointer: coarse), (max-width: 900px) { .bag-pages { display: none; } .bag-track li { scroll-snap-align: start; } }

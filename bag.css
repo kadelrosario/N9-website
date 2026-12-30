@@ -121,6 +121,8 @@
   .bag-pay { height: 38px; margin-top: 8px; }
 }
 @media (max-width: 900px) { .bag { --side: 20px; --row: 5px; --head: 15px; font-size: 13px; } .bag-code input { font-size: 16px; } .bag-qty button { width: 36px; height: 28px; } .bag-track li { flex-basis: calc((100% - 30px) / 3.9); } }
+/* Where the whole bag does not fit (phones, small tablets, very short windows) the list has no scroll of its own: one scroll runs from the products on to You might like and the discount code, behind the fixed summary. */
+@media (max-width: 900px) and (max-height: 1080px), (max-height: 640px) { .bag .bag-list { height: auto; overflow: visible; } }
 /* Phones and tablets: "You might like" is swiped by finger, so no arrows and no counter. */
 @media (hover: none), (pointer: coarse), (max-width: 900px) { .bag-pages { display: none; } .bag-track li { scroll-snap-align: start; } }
 @media (prefers-reduced-motion: reduce) { .bag, .bag::backdrop { animation: none !important; } }

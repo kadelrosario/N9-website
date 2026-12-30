@@ -75,7 +75,7 @@ const addToBag = item => { bag.push(item); saveBag(); };
       less.disabled = count === 1;
       qty.append("Qty:", less, el("span", "", count), button("", "+", `One more: ${name}, ${size}`, () => bag.splice(bag.findLastIndex(same), 0, { id, size })));
       const remove = button("bag-remove", null, `Remove ${name}, ${size}`, () => { bag = bag.filter(b => !same(b)); });
-      remove.innerHTML = icon('<path fill="currentColor" stroke="none" d="M9 3h6l1 2h5v2H3V5h5zM5 8.500h14L18 21H6z"/>', 17);
+      remove.innerHTML = icon('<path fill="currentColor" stroke="none" d="M9 3h6l1 2h5v2H3V5h5zM5 8.500h14L18 21H6z"/>', 15);
       text.append(el("p", "", name), el("p", "", money(Number(p.product_data.price))), el("p", "", "Size: " + size), qty, remove);
       li.append(picture(p), text);
       return li;

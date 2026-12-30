@@ -46,8 +46,7 @@ const addToBag = item => { bag.push(item); saveBag(); };
       <section><form class="bag-code"><div class="bag-card-top"><h3>Discount Code</h3><span aria-hidden="true"></span></div><div class="bag-code-row"><input aria-label="Discount code" placeholder="Enter your code" autocomplete="off" maxlength="30"><button type="submit">Apply</button></div></form><p class="bag-note" role="status"></p></section>
       <section class="bag-sum"><h3>Order Summary</h3><dl><div><dt>Sub Total</dt><dd></dd></div><div><dt>Shipping</dt><dd>Calculated at checkout</dd></div><div><dt>Coupon</dt><dd></dd></div><div class="bag-total"><dt>Total</dt><dd></dd></div></dl>
         <button class="bag-pay" type="button">Checkout</button><p class="bag-note" role="status"></p></section>
-    </div>
-    <div class="bag-end"></div>`;
+    </div>`;
   document.body.append(panel);
   const part = s => panel.querySelector(s), [codeNote, payNote] = panel.querySelectorAll(".bag-note"), [subtotal, , coupon, total] = panel.querySelectorAll("dd");
   const track = part(".bag-track"), [back, next] = panel.querySelectorAll(".bag-pages button");

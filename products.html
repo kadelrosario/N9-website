@@ -86,8 +86,8 @@
   /* Phones and tablets: pictures and arrows only. The name, price and sizes show on computers and laptops. */
   @media (hover: none), (pointer: coarse) { .info { display: none; } .arrow { opacity: 1; } }
 
-  /* All products of women or men: a wall of small pictures, images only. */
-  .grid.wall { grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 6px; }
+  /* All products of women or men: a wall of pictures, images only. */
+  .grid.wall { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 3px; }
 
   /* Narrow windows: 3 in a row, so the panel does not cover the picture. */
   @media (max-width: 1250px) { .grid:not(.wall) { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
@@ -101,7 +101,7 @@
     .search { margin: 10px 20px 8px; } .search input { font-size: 16px; }
     .menu { padding: 0 20px 12px; } .fold ul { padding-left: 30px; } .menu > li > button { min-height: 46px; } .fold li { min-height: 38px; } .fold a { padding: 8px 0; }
     main { order: 1; flex: none; padding: 8px 20px; } .grid:not(.wall) { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 3px; }
-    .grid.wall { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+    .grid.wall { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 3px; }
     .info { font-size: 13px; line-height: 1.3; } .arrow { width: 36px; }
     .news { order: 2; margin: 24px 20px; }
     .account { order: 3; margin-top: 0; padding: 0 20px 28px; } .account button { min-height: 40px; }

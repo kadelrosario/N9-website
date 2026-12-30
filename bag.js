@@ -23,7 +23,7 @@ function view(image, alt) {
 // The bag: one entry per piece, kept until the browser tab is closed. Newest last.
 let bag = [];
 const readBag = () => { try { bag = JSON.parse(sessionStorage.getItem("n9-bag")) || []; } catch { bag = []; } };
-const showBag = () => { for (const e of document.querySelectorAll("#bag, .bag-count")) e.textContent = `Bag [${bag.length}]`; };
+const showBag = () => { document.querySelector("#bag").textContent = `Bag [${bag.length}]`; };
 const saveBag = () => { sessionStorage.setItem("n9-bag", JSON.stringify(bag)); showBag(); };
 const addToBag = item => { bag.push(item); saveBag(); };
 
@@ -36,8 +36,7 @@ const addToBag = item => { bag.push(item); saveBag(); };
   panel.tabIndex = -1;
   panel.setAttribute("aria-labelledby", "bag-title");
   panel.innerHTML = `
-    <div class="bag-top"><button class="single" type="button">Login</button><span class="bag-count" aria-live="polite"></span><button class="bag-close" type="button" aria-label="Close bag">${icon('<path d="M4 4 20 20M20 4 4 20"/>', 18)}</button></div>
-    <h2 id="bag-title">Your Bag</h2>
+    <div class="bag-top"><h2 id="bag-title">Your Bag</h2><button class="bag-close" type="button" aria-label="Close bag">${icon('<path d="M4 4 20 20M20 4 4 20"/>', 18)}</button></div>
     <p class="bag-empty" hidden></p>
     <ul class="bag-list"></ul>
     <section class="bag-like"><h3>You might like</h3><ul class="bag-track"></ul>

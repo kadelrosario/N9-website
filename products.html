@@ -203,8 +203,8 @@
         else if (w.length > 4) same = v => near(w, v);
       }
       const shades = (SHADES[w] || "").split(" ");
-      // "Jewelry & Watches" holds two kinds, so "watch" goes by the names there.
-      return x => x.type.some(same) && !(x.mixed && named.has(w) && !x.name.includes(w)) ? 4 : x.name.some(same) || x.color.some(same) ? 3 : x.who.some(same) || (w === "dress" && x.type.includes("gown")) ? 2 : x.color.some(v => shades.includes(v)) ? 1.5 : x.more.some(same) ? .1 : 0;
+      // "Jewelry & Watches" holds two kinds, so "watch" goes by the names there. A plain color beats a pattern with that color in it.
+      return x => x.type.some(same) && !(x.mixed && named.has(w) && !x.name.includes(w)) ? 4 : x.color.length === 1 && same(x.color[0]) ? 5.5 : x.name.some(same) || x.color.some(same) ? 3 : x.who.some(same) || (w === "dress" && x.type.includes("gown")) ? 2 : x.color.some(v => shades.includes(v)) ? 1.5 : x.more.some(same) ? .1 : 0;
     });
     const hits = list.map(x => ({ p: x.p, points: tests.map(t => t(x)) })).filter(h => h.points.every(Boolean));
     const strong = hits.filter(h => h.points.every(n => n >= 1));

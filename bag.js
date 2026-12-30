@@ -43,7 +43,7 @@ const addToBag = item => { bag.push(item); saveBag(); };
     <section class="bag-like"><h3>You might like</h3><ul class="bag-track"></ul>
       <div class="bag-pages"><button type="button" aria-label="Previous products">${icon('<path d="M15 4 7 12l8 8"/>', 18)}</button><span aria-live="polite"></span><button type="button" aria-label="Next products">${icon('<path d="m9 4 8 8-8 8"/>', 18)}</button></div></section>
     <div class="bag-buy">
-      <section><h3>Discount Code</h3><form class="bag-code"><input aria-label="Discount code" autocomplete="off" maxlength="30"><button type="submit">Apply</button></form><p class="bag-note" role="status"></p></section>
+      <section><form class="bag-code"><div class="bag-card-top"><h3>Discount Code</h3><span aria-hidden="true"></span></div><div class="bag-code-row"><input aria-label="Discount code" placeholder="Enter your code" autocomplete="off" maxlength="30"><button type="submit">Apply</button></div></form><p class="bag-note" role="status"></p></section>
       <section class="bag-sum"><h3>Order Summary</h3><dl><div><dt>Sub Total</dt><dd></dd></div><div><dt>Shipping</dt><dd>Calculated at checkout</dd></div><div><dt>Coupon</dt><dd></dd></div><div class="bag-total"><dt>Total</dt><dd></dd></div></dl>
         <button class="bag-pay" type="button">Checkout</button><p class="bag-note" role="status"></p></section>
     </div>
@@ -83,7 +83,7 @@ const addToBag = item => { bag.push(item); saveBag(); };
     const sum = list.reduce((n, l) => n + l.p.product_data.price * l.count, 0), off = Math.round(sum * percent) / 100;
     subtotal.textContent = money(sum); coupon.textContent = (off ? "−" : "") + money(off); total.textContent = money(sum - off);
     part(".bag-buy").hidden = !list.length;
-    part(".bag-empty").hidden = !!list.length; part(".bag-empty").textContent = "Your bag is empty.";
+    part(".bag-list").hidden = !list.length; part(".bag-empty").hidden = !!list.length; part(".bag-empty").textContent = "Your bag is empty.";
   }
   const find = label => [...panel.querySelectorAll("button:enabled")].find(b => b.getAttribute("aria-label") === label);
 
@@ -120,20 +120,41 @@ const addToBag = item => { bag.push(item); saveBag(); };
     const bar = innerWidth - document.documentElement.clientWidth;
     codeNote.textContent = payNote.textContent = "";
     if (!percent) part(".bag-code input").value = "";
-    panel.showModal(); panel.scrollTop = 0; panel.focus();
+    panel.showModal(); panel.scrollTop = part(".bag-list").scrollTop = 0; panel.focus();
     document.documentElement.style.overflow = "hidden"; document.body.style.paddingRight = bar + "px"; // the page behind stays still
     try { await products(); fill(); suggest(); }
     catch { part(".bag-buy").hidden = part(".bag-like").hidden = true; part(".bag-empty").hidden = false; part(".bag-empty").textContent = "Your bag could not load. Please close it and try again."; return; }
     part(".bag-like").hidden = false;
   }
   const shut = () => { panel.classList.remove("out"); panel.close(); document.documentElement.style.overflow = document.body.style.paddingRight = ""; };
-  async function close() {
+  // Slides out to the right. After a finger swipe it goes on from where the finger let go.
+  async function close(from = 0) {
     if (panel.classList.contains("out")) return;
     panel.classList.add("out");
-    await Promise.allSettled(panel.getAnimations().map(a => a.finished));
+    const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const slide = panel.animate([{ transform: `translateX(${from}px)` }, { transform: "translateX(100%)" }], { duration: calm ? 0 : Math.max(200, 450 * (1 - from / panel.offsetWidth)), easing: from ? "ease-out" : "cubic-bezier(.5, 0, .3, 1)", fill: "forwards" });
+    await slide.finished.catch(() => {});
     if (panel.open) shut();
+    slide.cancel(); panel.style.transform = "";
   }
-  part(".bag-close").onclick = close;
+  // Phones and tablets: swipe the panel to the right to close it.
+  let grip = null;
+  panel.addEventListener("pointerdown", event => { grip = event.pointerType !== "mouse" && event.isPrimary && !event.target.closest(".bag-track, input") ? { x: event.clientX, y: event.clientY, time: event.timeStamp, dx: 0 } : null; });
+  panel.addEventListener("pointermove", event => {
+    if (!grip || !event.isPrimary) return;
+    const dx = event.clientX - grip.x;
+    if (!grip.on) { if (Math.abs(dx) < 10) return; if (dx < 0 || Math.abs(event.clientY - grip.y) > dx) { grip = null; return; } grip.on = true; }
+    grip.dx = Math.max(0, dx); panel.style.transform = `translateX(${grip.dx}px)`;
+  });
+  const drop = event => {
+    const g = grip; grip = null;
+    if (!g?.on) return;
+    if (event.type === "pointerup" && (g.dx > panel.offsetWidth * .3 || g.dx / (event.timeStamp - g.time) > .5)) return close(g.dx);
+    panel.style.transform = "";
+    panel.animate([{ transform: `translateX(${g.dx}px)` }, { transform: "none" }], { duration: 250, easing: "ease-out" });
+  };
+  panel.addEventListener("pointerup", drop); panel.addEventListener("pointercancel", drop);
+  part(".bag-close").onclick = () => close();
   panel.addEventListener("cancel", event => { event.preventDefault(); close(); }); // Esc
   panel.addEventListener("click", event => { if (event.target === panel && event.clientX < panel.getBoundingClientRect().left) close(); });
   part(".bag-code").addEventListener("submit", event => {

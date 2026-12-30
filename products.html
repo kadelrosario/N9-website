@@ -86,7 +86,7 @@
   /* Phones and tablets: pictures and arrows only. The name, price and sizes show on computers and laptops. */
   @media (hover: none), (pointer: coarse) { .info { display: none; } .arrow { opacity: 1; } }
 
-  /* All products of women or men: a wall of pictures, images only. */
+  /* "View all" pages: a wall of pictures, images only. */
   .grid.wall { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 3px; }
 
   /* Narrow windows: 3 in a row, so the panel does not cover the picture. */
@@ -140,6 +140,7 @@
         </ul></div></li>
       <li><button type="button" aria-expanded="false">Perfume<span class="sign"></span></button>
         <div class="fold"><ul>
+          <li><a href="products.html?group=Both&amp;type=Perfume">View all</a></li>
           <li><a href="products.html?group=Both&amp;type=Perfume&amp;kind=Parfum">Parfum</a></li>
           <li><a href="products.html?group=Both&amp;type=Perfume&amp;kind=EDP">Eau de Parfum (EDP)</a></li>
           <li><a href="products.html?group=Both&amp;type=Perfume&amp;kind=EDT">Eau de Toilette (EDT)</a></li>
@@ -215,7 +216,7 @@
   const showBag = () => { $("bag").textContent = `Bag [${bag.length}]`; };
   const addToBag = item => { bag.push(item); sessionStorage.setItem("n9-bag", JSON.stringify(bag)); showBag(); };
   showBag();
-  const wall = type === "All" && !kind;
+  const wall = type === "All" || (both && type === "Perfume" && !kind); // the "View all" pages
   $("grid").classList.toggle("wall", wall);
   function card(p) {
     const name = p.product_data.product_title, li = el("li"), frame = el("div", "frame");

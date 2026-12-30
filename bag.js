@@ -43,7 +43,7 @@ const addToBag = item => { bag.push(item); saveBag(); };
     <section class="bag-like"><h3>You might like</h3><ul class="bag-track"></ul>
       <div class="bag-pages"><button type="button" aria-label="Previous products">${icon('<path d="M15 4 7 12l8 8"/>', 18)}</button><span aria-live="polite"></span><button type="button" aria-label="Next products">${icon('<path d="m9 4 8 8-8 8"/>', 18)}</button></div></section>
     <div class="bag-buy">
-      <section><form class="bag-code"><div class="bag-card-top"><h3>Discount Code</h3><span aria-hidden="true"></span></div><div class="bag-code-row"><input aria-label="Discount code" placeholder="Enter your code" autocomplete="off" maxlength="30"><button type="submit">Apply</button></div></form><p class="bag-note" role="status"></p></section>
+      <section><form class="bag-code"><div class="bag-card-top"><h3>Discount Code</h3><span aria-hidden="true"></span></div><div class="bag-code-row"><input aria-label="Discount code" placeholder="Enter your discount code" autocomplete="off" maxlength="30"><button type="submit">Apply</button></div></form><p class="bag-note" role="status"></p></section>
       <section class="bag-sum"><h3>Order Summary</h3><dl><div><dt>Sub Total</dt><dd></dd></div><div><dt>Shipping</dt><dd>Calculated at checkout</dd></div><div><dt>Coupon</dt><dd></dd></div><div class="bag-total"><dt>Total</dt><dd></dd></div></dl>
         <button class="bag-pay" type="button">Checkout</button><p class="bag-note" role="status"></p></section>
     </div>`;
@@ -164,6 +164,7 @@ const addToBag = item => { bag.push(item); saveBag(); };
     percent = Object.hasOwn(CODES, code) ? CODES[code] : 0;
     codeNote.textContent = percent ? `${percent}% off applied.` : "This code is not valid.";
     fill();
+    codeNote.scrollIntoView({ block: "nearest" }); // not behind the order summary
   });
   part(".bag-pay").onclick = () => { payNote.textContent = "Checkout is not open yet."; };
 

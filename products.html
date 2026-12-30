@@ -51,6 +51,7 @@
   .account button { min-height: calc(28 * var(--u)); }
 
   .fold a[aria-current] { text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; }
+  .none { font-size: max(13px, 16 * var(--u)); overflow-wrap: anywhere; }
   .hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
   /* Products: 5 in a row. */
@@ -72,9 +73,11 @@
   /* "Fine lines": name left, price right, then the sizes in one full-width row split by thin lines. Sizes are in cqw: a share of the card's width. */
   .title { display: flex; justify-content: space-between; gap: 4cqw; padding: max(9px, 3.4cqw) max(12px, 4.6cqw); }
   .title p:last-child { flex: none; }
-  .sizes { display: flex; border-top: 1px solid rgb(245 241 234 / .28); }
-  .sizes button { position: relative; flex: 1; height: max(30px, 10.4cqw); color: #f5f1ea; font-size: clamp(12px, 4cqw, 17px); line-height: 1; text-align: center; white-space: nowrap; transition: background .2s, color .2s; }
-  .sizes button + button { border-left: 1px solid rgb(245 241 234 / .28); }
+  /* At most 4 sizes in a row; the rest go on a new row below. */
+  .sizes { display: flex; flex-wrap: wrap; border-top: 1px solid rgb(245 241 234 / .28); }
+  .sizes button { position: relative; flex: 1 0 25%; height: max(30px, 10.4cqw); color: #f5f1ea; font-size: clamp(12px, 4cqw, 17px); line-height: 1; text-align: center; white-space: nowrap; transition: background .2s, color .2s; }
+  .sizes button:not(:nth-child(4n + 1)) { border-left: 1px solid rgb(245 241 234 / .28); }
+  .sizes button:nth-child(n + 5) { border-top: 1px solid rgb(245 241 234 / .28); }
   .sizes button:hover, .sizes .done { background: #f5f1ea; color: #1c1c1c; }
   .sizes button:focus-visible { outline: 2px solid #f5f1ea; outline-offset: -4px; }
   /* Added to the bag: the size shows a tick for a moment. */
@@ -113,7 +116,7 @@
 <div class="page">
   <div class="side">
     <a class="logo" href="index.html" aria-label="Nº9"></a>
-    <form class="search" role="search"><input type="search" aria-label="Search the store" autocomplete="off"><button type="submit">Search</button></form>
+    <form class="search" role="search" action="products.html"><input type="search" name="q" maxlength="80" aria-label="Search the store" autocomplete="off"><button type="submit">Search</button></form>
     <!-- Sub-categories: the same names as in saved-products/products.json -->
     <ul class="menu">
       <li><button type="button" aria-expanded="false">Womens<span class="sign"></span></button>
@@ -166,13 +169,55 @@
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
   const local = src => src.startsWith("http") ? src : "saved-products/" + src;
   const q = new URLSearchParams(location.search);
-  const both = q.get("group") === "Both" && ORDER.Women.includes(q.get("type")) && ORDER.Men.includes(q.get("type")); // women and men together, for example all bags
+  const term = q.has("q") ? q.get("q").trim() : null; // words from the Search box
+  // Search: every word must fit the product. Names, categories, colors and women/men count first; descriptions only help when nothing else fits.
+  const ALSO = { // plain words for our own words
+    purse: "bag", handbag: "bag", tote: "bag", fragrance: "perfume", scent: "perfume", glass: "sunglass", shade: "sunglass", eyewear: "sunglass", jewellery: "jewelry", coat: "jacket", footwear: "shoe",
+    woman: "women", lady: "women", female: "women", man: "men", gentleman: "men", male: "men", gray: "grey", tux: "tuxedo"
+  };
+  const SHADES = {
+    red: "scarlet crimson burgundy wine oxblood", burgundy: "wine oxblood merlot bordeaux", blue: "navy cobalt", green: "emerald olive sage mint fern", purple: "plum lilac violet lavender mauve", pink: "blush",
+    brown: "chestnut cognac chocolate espresso walnut russet", grey: "charcoal slate graphite", white: "ivory cream", beige: "sand stone camel taupe champagne", orange: "terracotta coral", gold: "golden"
+  };
+  const SMALL_WORDS = new Set("a an and the for with of in to by my".split(" "));
+  const stem = w => /ies$/.test(w) ? w.slice(0, -3) + "y" : /(ss|sh|ch|x)es$/.test(w) ? w.slice(0, -2) : /[^s]s$/.test(w) && w.length > 3 ? w.slice(0, -1) : w;
+  const words = text => text.normalize("NFD").replace(/[\u0300-\u036f'’]/g, "").toLowerCase().replace(/œ/g, "oe").split(/[^a-z0-9]+/).filter(Boolean).map(stem);
+  // One typing mistake: a missing, extra, wrong or swapped letter.
+  const near = (a, b) => {
+    if (Math.abs(a.length - b.length) > 1) return false;
+    let i = 0; while (i < a.length && a[i] === b[i]) i++;
+    return a.slice(i + 1) === b.slice(i + 1) || a.slice(i) === b.slice(i + 1) || a.slice(i + 1) === b.slice(i) || (a[i] === b[i + 1] && a[i + 1] === b[i] && a.slice(i + 2) === b.slice(i + 2));
+  };
+  function search(text) {
+    const typed = [...new Set(words(text))].filter(w => !SMALL_WORDS.has(w));
+    const asked = typed.filter(w => !(w === "dress" && (typed.includes("shirt") || typed.includes("shoe")))).map(w => ALSO[w] || w);
+    if (!asked.length) return [];
+    const list = PRODUCTS.map(p => ({ p, name: words(p.product_data.product_title), type: words(p.categories[1].name), mixed: p.categories[1].name.includes("&"), color: words(p.product_data.options.Color.join(" ")),
+      who: [...words(p.categories[0].name), ...words(p.perfume_type || "")], more: words([p.product_data.short_description, ...(p.product_data.bullet_points || [])].join(" ")) }));
+    const known = new Set(list.flatMap(x => [...x.name, ...x.type, ...x.color, ...x.who])), named = new Set(list.flatMap(x => x.name));
+    const tests = asked.map(w => {
+      const inMore = !known.has(w) && list.some(x => x.more.includes(w));
+      let same = v => v === w;
+      if (!known.has(w) && !SHADES[w] && !inMore) {
+        if (w.length > 1 && [...known].some(v => v.startsWith(w))) same = v => v.startsWith(w); // still typing: "sungl"
+        else if (w.length > 4) same = v => near(w, v);
+      }
+      const shades = (SHADES[w] || "").split(" ");
+      // "Jewelry & Watches" holds two kinds, so "watch" goes by the names there.
+      return x => x.type.some(same) && !(x.mixed && named.has(w) && !x.name.includes(w)) ? 4 : x.name.some(same) || x.color.some(same) ? 3 : x.who.some(same) || (w === "dress" && x.type.includes("gown")) ? 2 : x.color.some(v => shades.includes(v)) ? 1.5 : x.more.some(same) ? .1 : 0;
+    });
+    const hits = list.map(x => ({ p: x.p, points: tests.map(t => t(x)) })).filter(h => h.points.every(Boolean));
+    const strong = hits.filter(h => h.points.every(n => n >= 1));
+    return (strong.length ? strong : hits).map(h => ({ p: h.p, score: h.points.reduce((a, b) => a + b, 0) }));
+  }
+  const both = term === null && q.get("group") === "Both" && ORDER.Women.includes(q.get("type")) && ORDER.Men.includes(q.get("type")); // women and men together, for example all bags
   const group = ORDER[q.get("group")] ? q.get("group") : "Women";
-  const wide = both ? null : { All: ORDER[group], Clothing: CLOTHING[group] }[q.get("type")]; // "All" and "Clothing" show several sub-categories
-  const type = wide ? q.get("type") : ORDER[group].includes(q.get("type")) ? q.get("type") : ORDER[group][0];
+  const wide = both || term !== null ? null : { All: ORDER[group], Clothing: CLOTHING[group] }[q.get("type")]; // "All" and "Clothing" show several sub-categories
+  const type = term !== null ? "Search" : wide ? q.get("type") : ORDER[group].includes(q.get("type")) ? q.get("type") : ORDER[group][0];
   const KINDS = { Parfum: "Parfum", EDP: "Eau de Parfum", EDT: "Eau de Toilette", EDC: "Eau de Cologne" }; // perfume types
   const kind = type === "Perfume" && Object.hasOwn(KINDS, q.get("kind")) ? q.get("kind") : null;
-  const found = PRODUCTS.filter(p => (!kind || p.perfume_type === kind) && (both || p.categories[0].name === group) && (wide || [type]).includes(p.categories[1].name));
+  const hits = term === null ? null : new Map(search(term).map(h => [h.p, h.score]));
+  const found = hits ? [...hits.keys()] : PRODUCTS.filter(p => (!kind || p.perfume_type === kind) && (both || p.categories[0].name === group) && (wide || [type]).includes(p.categories[1].name));
 
   // Mix the list so color versions of the same item are not all side by side.
   const sets = new Map();
@@ -188,11 +233,12 @@
   }
 
   // Women and men together: take turns, so both show from the start.
-  if (both) {
+  if (both || hits) {
     const people = ["Women", "Men"].map(g => mixed.filter(p => p.categories[0].name === g));
     mixed.length = 0;
     while (mixed.length < found.length) for (const list of people) if (list.length) mixed.push(list.shift());
   }
+  if (hits) mixed.sort((a, b) => hits.get(b) - hits.get(a)); // best matches first
 
   // One product image: saved outline, zoom, color filter and tint.
   function view(image, alt) {
@@ -262,9 +308,13 @@
     li.append(frame);
     return li;
   }
-  document.title = "Nº9 " + (kind ? KINDS[kind] : both ? "All " + type.toLowerCase() : `${type} for ${group}`);
-  $("title").textContent = kind ? KINDS[kind] : both ? "All " + type.toLowerCase() : `${group}: ${type}`;
+  document.title = "Nº9 " + (hits ? `Search: ${term}` : kind ? KINDS[kind] : both ? "All " + type.toLowerCase() : `${type} for ${group}`);
+  $("title").textContent = hits ? `Search: ${term}` : kind ? KINDS[kind] : both ? "All " + type.toLowerCase() : `${group}: ${type}`;
   $("grid").append(...mixed.map(card));
+  if (hits) {
+    document.querySelector(".search input").value = term;
+    if (!mixed.length) $("grid").replaceWith(el("p", "none", term ? `No results for “${term}”. Try a category or a color, like black dress.` : "Type what you are looking for in the search box."));
+  }
 
   // Side menu: one category open at a time. The sub-category on this page is underlined, and its category starts open.
   const heads = [...document.querySelectorAll(".menu > li > button")];
@@ -278,7 +328,7 @@
     here.setAttribute("aria-current", "page");
     if (!matchMedia("(max-width: 900px)").matches) openHead(here.closest(".menu > li").firstElementChild);
   }
-  document.querySelector(".search").addEventListener("submit", event => event.preventDefault()); // not connected yet
+  document.querySelector(".search").addEventListener("submit", event => { if (!event.target.q.value.trim()) { event.preventDefault(); event.target.q.focus(); } }); // results show on the product page
 </script>
 </body>
 </html>

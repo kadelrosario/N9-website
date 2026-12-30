@@ -73,7 +73,7 @@
 <div class="page">
   <div class="side">
     <a class="logo" href="index.html" aria-label="Nº9"></a>
-    <form class="search" role="search"><input type="search" aria-label="Search the store" autocomplete="off"><button type="submit">Search</button></form>
+    <form class="search" role="search" action="products.html"><input type="search" name="q" maxlength="80" aria-label="Search the store" autocomplete="off"><button type="submit">Search</button></form>
     <!-- Sub-categories: the same names as in saved-products/products.json -->
     <ul class="menu">
       <li><button type="button" aria-expanded="false">Womens<span class="sign"></span></button>
@@ -123,7 +123,7 @@
     for (const other of heads) other.setAttribute("aria-expanded", other === b && open);
   });
   addEventListener("pageshow", event => { if (event.persisted) for (const b of heads) b.setAttribute("aria-expanded", false); });
-  document.querySelector(".search").addEventListener("submit", event => event.preventDefault()); // not connected yet
+  document.querySelector(".search").addEventListener("submit", event => { if (!event.target.q.value.trim()) { event.preventDefault(); event.target.q.focus(); } }); // results show on the product page
 
   // Keep the video running: no controls, and restart it if the browser pauses it.
   const video = document.querySelector("video");

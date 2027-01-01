@@ -43,6 +43,7 @@
   [aria-expanded="true"] .sign::before, [aria-expanded="true"] .sign::after { transform: none; }
   .fold { display: grid; grid-template-rows: 0fr; visibility: hidden; transition: grid-template-rows .35s ease, visibility 0s .35s; }
   [aria-expanded="true"] + .fold { grid-template-rows: 1fr; visibility: visible; transition: grid-template-rows .35s ease; }
+  .still .fold, .still .sign::before, .still .sign::after { transition: none !important; }
   .fold ul { min-height: 0; overflow: hidden; list-style: none; padding: 0 0 0 1vw; font-size: max(12px, 15 * var(--u)); }
   .fold li { display: flex; align-items: center; min-height: calc(25.7 * var(--u)); }
   .fold li:last-child { margin-bottom: calc(11 * var(--u)); }
@@ -86,11 +87,13 @@
   /* "View all" pages: a wall of pictures with the same hover panel, no arrows. */
   .grid.wall { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 3px; }
 
-  /* Narrow windows: 3 in a row, so the panel does not cover the picture. */
-  @media (max-width: 1250px) { .grid:not(.wall) { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-  @media (min-width: 901px) and (max-width: 1250px) and (hover: hover) and (pointer: fine) { .grid.wall { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  /* Narrow windows: 4 in a row, so the panel does not cover the picture. */
+  @media (max-width: 1250px) { .grid:not(.wall) { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+  @media (min-width: 901px) and (max-width: 1250px) and (hover: hover) and (pointer: fine) { .grid.wall { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 
-  /* Phones and small tablets: logo, search and menu, then the products 2 in a row. */
+  @media (min-width: 901px) and (max-width: 1150px) { .info { font-size: 12px; line-height: 1.25; } .title { padding: 7px 10px; } .sizes button { height: 26px; } } /* small cards: a smaller panel */
+
+  /* Phones and small tablets: logo, search and menu, then the products: 2 in a row on phones, 3 on tablets. */
   @media (max-width: 900px) {
     :root { --u: 1px; }
     .page { flex-direction: column; align-items: stretch; min-height: 100svh; }
@@ -104,6 +107,7 @@
     .news { order: 2; margin: 24px 20px; }
     .account { position: absolute; top: 18px; right: 20px; gap: 20px; height: 44px; font-size: 16px; } .account button { min-height: 44px; }
   }
+  @media (min-width: 601px) and (max-width: 900px) and (min-height: 501px) { .grid:not(.wall) { grid-template-columns: repeat(3, minmax(0, 1fr)); } } /* not a phone on its side */
   @media (prefers-reduced-motion: reduce) { *, ::before, ::after { transition: none !important; } }
 </style>
 </head>
@@ -145,6 +149,21 @@
           <li><a href="products.html?group=Both&amp;type=Perfume&amp;kind=EDC">Eau de Cologne (EDC)</a></li>
         </ul></div></li>
     </ul>
+    <script>
+      // Before the page is first drawn: open the category of this page without the animation, so the menu stays still from one sub-category to the next.
+      {
+        const menu = document.querySelector(".menu"), now = new URLSearchParams(location.search);
+        const link = !now.has("q") && [...menu.querySelectorAll(".fold a")].find(a => { const to = new URL(a.href).searchParams; return ["group", "type", "kind"].every(k => to.get(k) === now.get(k)); });
+        if (link) {
+          link.setAttribute("aria-current", "page");
+          if (!matchMedia("(max-width: 900px)").matches) {
+            menu.classList.add("still");
+            link.closest(".menu > li").firstElementChild.setAttribute("aria-expanded", "true");
+            addEventListener("load", () => requestAnimationFrame(() => menu.classList.remove("still")));
+          }
+        }
+      }
+    </script>
     <button class="single news" type="button">News Letters</button>
     <div class="account"><button class="single" type="button">Login</button><button class="single" type="button" id="bag" aria-live="polite">Bag [0]</button></div>
   </div>

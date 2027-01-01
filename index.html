@@ -25,10 +25,10 @@
   :focus-visible { outline: 1px solid currentColor; outline-offset: 4px; }
 
   .page { display: flex; height: 100vh; height: 100svh; }
-  .side { flex: none; display: flex; flex-direction: column; width: 15%; min-width: 184px; padding: calc(38 * var(--u)) 1.1vw calc(62 * var(--u)); overflow-y: auto; scrollbar-width: none; }
+  .side { flex: none; display: flex; flex-direction: column; width: 15%; font-size: max(14px, 18 * var(--u)); min-width: 204px; padding: calc(38 * var(--u)) 1.1vw calc(62 * var(--u)); overflow-y: auto; scrollbar-width: none; }
   .side::-webkit-scrollbar { display: none; }
   .logo { flex: none; display: block; width: calc(71 * var(--u)); aspect-ratio: 1246 / 624; background: #000; -webkit-mask: var(--logo) center / 100% 100% no-repeat; mask: var(--logo) center / 100% 100% no-repeat; }
-  .search { flex: none; display: flex; align-items: flex-end; gap: calc(10 * var(--u)); margin: calc(17 * var(--u)) 0 calc(24 * var(--u)); font-size: max(12px, 15 * var(--u)); }
+  .search { flex: none; display: flex; align-items: flex-end; gap: calc(10 * var(--u)); margin: calc(17 * var(--u)) 0 calc(24 * var(--u)); font-size: max(14px, 15 * var(--u)); }
   .search input { flex: 1; min-width: 0; height: calc(24 * var(--u)); border-bottom: 1px solid #000; -webkit-appearance: none; appearance: none; }
   .search input:focus-visible { outline: none; box-shadow: 0 1px 0 #000; }
   .search input::-webkit-search-cancel-button { display: none; }
@@ -43,8 +43,9 @@
   [aria-expanded="true"] .sign::before, [aria-expanded="true"] .sign::after { transform: none; }
   .fold { display: grid; grid-template-rows: 0fr; visibility: hidden; transition: grid-template-rows .35s ease, visibility 0s .35s; }
   [aria-expanded="true"] + .fold { grid-template-rows: 1fr; visibility: visible; transition: grid-template-rows .35s ease; }
-  .fold ul { min-height: 0; overflow: hidden; list-style: none; padding: 0 0 0 1vw; font-size: max(12px, 15 * var(--u)); }
-  .fold li { display: flex; align-items: center; min-height: calc(25.7 * var(--u)); }
+  .fold ul { min-height: 0; overflow: hidden; list-style: none; padding: 0 0 0 1vw; font-size: max(14px, 15 * var(--u)); margin-right: -1.1vw; white-space: nowrap; } /* long names may use the space at the right edge */
+  @media (min-width: 901px) and (max-width: 1400px) { .fold ul { padding-left: 10px; } }
+  .fold li { display: flex; align-items: center; min-height: max(23px, 25.7 * var(--u)); }
   .fold li:last-child { margin-bottom: calc(11 * var(--u)); }
   .single { flex: none; align-self: flex-start; }
   .news { margin: calc(40 * var(--u)) 0; }

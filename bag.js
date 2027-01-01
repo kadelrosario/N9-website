@@ -75,7 +75,8 @@ const addToBag = item => { bag.push(item); saveBag(); };
       const remove = button("bag-remove", null, `Remove ${name}, ${size}`, () => { bag = bag.filter(b => !same(b)); });
       remove.innerHTML = icon('<path fill="currentColor" stroke="none" d="M9 3h6l1 2h5v2H3V5h5zM5 8.500h14L18 21H6z"/>', 15);
       qty.append(remove);
-      text.append(el("p", "", name), el("p", "", money(Number(p.product_data.price))), el("p", "", "Size: " + size), qty);
+      const line = el("div", "bag-name"); line.append(el("p", "", name), el("p", "", money(Number(p.product_data.price))));
+      text.append(line, el("p", "bag-size", "Size: " + size), qty);
       li.append(picture(p), text);
       return li;
     }));
@@ -83,7 +84,11 @@ const addToBag = item => { bag.push(item); saveBag(); };
     subtotal.textContent = money(sum); coupon.textContent = (off ? "−" : "") + money(off); total.textContent = money(sum - off);
     part(".bag-buy").hidden = !list.length;
     part(".bag-list").hidden = !list.length; part(".bag-empty").hidden = !!list.length; part(".bag-empty").textContent = "Your bag is empty.";
+    align();
   }
+  // Prices line up with the totals below, with or without the scrollbar of the list.
+  const align = () => { const l = part(".bag-list"); l.style.setProperty("--bar", Math.min(24, l.offsetWidth - l.clientWidth) + "px"); };
+  addEventListener("resize", () => { if (panel.open) align(); });
   const find = label => [...panel.querySelectorAll("button:enabled")].find(b => b.getAttribute("aria-label") === label);
 
   // "You might like": 10 products for the same person, first from categories that are not in the bag yet.
@@ -119,7 +124,7 @@ const addToBag = item => { bag.push(item); saveBag(); };
     const bar = innerWidth - document.documentElement.clientWidth;
     codeNote.textContent = payNote.textContent = "";
     if (!percent) part(".bag-code input").value = "";
-    panel.showModal(); panel.scrollTop = part(".bag-list").scrollTop = 0; panel.focus();
+    panel.showModal(); align(); panel.scrollTop = part(".bag-list").scrollTop = 0; panel.focus();
     document.documentElement.style.overflow = "hidden"; document.body.style.paddingRight = bar + "px"; // the page behind stays still
     try { await products(); fill(); suggest(); }
     catch { part(".bag-buy").hidden = part(".bag-like").hidden = true; part(".bag-empty").hidden = false; part(".bag-empty").textContent = "Your bag could not load. Please close it and try again."; return; }

@@ -12,7 +12,7 @@
 .tint { position: absolute; inset: 0; mix-blend-mode: multiply; }
 
 /* Bag panel: slides in from the right. */
-.bag { --side: 32px; position: fixed; inset: 0 0 0 auto; width: min(100vw, 520px); height: 100%; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: #fff; color: #000; --head: clamp(13px, 17 * var(--u), 16px); font-size: max(12px, .84 * var(--head)); line-height: 1.5; overflow: hidden auto; overscroll-behavior: contain; scrollbar-width: thin; touch-action: pan-y; }
+.bag { --side: 32px; position: fixed; inset: 0 0 0 auto; width: min(100vw, 520px); height: 100%; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: #fff; color: #000; --head: clamp(15px, 17 * var(--u), 16px); font-size: 14px; line-height: 1.5; overflow: hidden auto; overscroll-behavior: contain; scrollbar-width: thin; touch-action: pan-y; }
 .bag:focus { outline: none; }
 .bag::backdrop { background: rgb(0 0 0 / .35); }
 .bag[open] { display: flex; flex-direction: column; animation: bag-in .45s cubic-bezier(.2, .7, .2, 1); }
@@ -36,16 +36,21 @@
 .bag svg { display: block; }
 
 /* Your Bag always has room for exactly --show products (--item high, --gap apart), however many are in it: only this list scrolls. */
-.bag { --row: 7px; --show: 4; --item: 82px; --gap: 18px; }
-.bag .bag-list { height: calc(var(--show) * (var(--item) + var(--gap)) - var(--gap)); display: grid; align-content: start; grid-auto-rows: var(--item); gap: var(--gap); font-size: max(12px, .96em); line-height: 1.3; margin: 0 8px 0 var(--side); padding-right: calc(var(--side) - 8px); overflow-y: auto; scroll-snap-type: y proximity; scrollbar-width: thin; }
+.bag { --row: 7px; --show: 4; --item: 86px; --gap: 20px; --tap: 30px; }
+.bag .bag-list { height: calc(var(--show) * (var(--item) + var(--gap)) - var(--gap)); display: grid; align-content: start; grid-auto-rows: var(--item); gap: var(--gap); line-height: 1.35; margin: 0 8px 0 var(--side); padding-right: calc(var(--side) - 8px - var(--bar, 0px)); overflow-y: auto; scroll-snap-type: y proximity; scrollbar-width: thin; }
 .bag-list li { display: grid; grid-template-columns: calc(var(--item) * .85) minmax(0, 1fr); gap: 18px; align-items: start; scroll-snap-align: start; }
 .bag-list .frame { height: var(--item); aspect-ratio: auto; }
-.bag-list p { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.bag-qty { display: flex; align-items: center; gap: 4px; }
-.bag-qty button { width: 24px; height: 22px; text-align: center; line-height: 1; }
+/* Name left, price right, then the size, then the quantity with the trash at the right end. */
+.bag-list li > :last-child { display: flex; flex-direction: column; height: 100%; }
+.bag-name { display: flex; justify-content: space-between; gap: 16px; }
+.bag-name p:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bag-name p:last-child { flex: none; }
+.bag-size { color: #666; }
+.bag-qty { display: flex; align-items: center; gap: 2px; height: var(--tap); margin-top: auto; }
+.bag-qty button { display: grid; place-items: center; width: var(--tap); height: var(--tap); font-size: 16px; line-height: 1; }
 .bag-qty button:disabled { opacity: .3; cursor: default; }
 .bag-qty span { min-width: 1.4em; text-align: center; }
-.bag-remove { margin-left: 10px; padding: 4px 6px; color: #e0322b; }
+.bag-qty .bag-remove { margin: 0 calc((15px - var(--tap)) / 2) 0 auto; color: #e0322b; }
 .bag-empty { margin: 0 var(--side); }
 
 .bag .bag-like { margin-right: 0; }
@@ -91,9 +96,9 @@
 @media (max-height: 520px) { .bag .bag-sum { position: relative; } .bag { scroll-padding-bottom: 0; } } /* a phone on its side: no room to keep it in view */
 
 /* Shorter computer screens: a little closer together, so the whole bag still fits. */
-@media (min-width: 901px) and (max-height: 1080px) { .bag { --row: 5px; --item: 70px; --gap: 11px; } .bag h3 { margin-bottom: 8px; } .bag .bag-list { line-height: 1.25; } .bag-qty button { height: 21px; } .bag section { padding-top: 14px; } .bag-top { height: 62px; } .bag-card-top { padding-block: 9px; } .bag-buy section:first-child { padding-bottom: 12px; } .bag .bag-sum { padding: 12px var(--side) 16px; } .bag-pay { margin-top: 12px; } }
+@media (min-width: 901px) and (max-height: 1120px) { .bag { --row: 5px; --item: 72px; --gap: 14px; --tap: 28px; } .bag h3 { margin-bottom: 8px; } .bag section { padding-top: 14px; } .bag-top { height: 62px; } .bag-card-top { padding-block: 9px; } .bag-buy section:first-child { padding-bottom: 12px; } .bag .bag-sum { padding: 12px var(--side) 16px; } .bag-pay { margin-top: 12px; } }
 /* Laptops: the arrows move beside the heading, then 3 products instead of 4 and smaller suggestions, so the discount code shows without scrolling. */
-@media (min-width: 901px) and (max-height: 959px) {
+@media (min-width: 901px) and (max-height: 990px) {
   .bag .bag-like { position: relative; }
   .bag-pages { position: absolute; top: 9px; right: calc(var(--side) - 11px); margin: 0; gap: 4px; }
 }
@@ -110,8 +115,9 @@
   .bag .bag-code h3 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .bag-code-row { flex: 1; border-top: 0; border-left: var(--line); }
 }
-@media (min-width: 901px) and (max-height: 710px) {
-  .bag { --row: 2px; --item: 67px; --gap: 8px; }
+@media (min-width: 901px) and (max-height: 750px) {
+  .bag-top { height: 45px; }
+  .bag { --row: 1px; --item: 64px; --gap: 10px; --tap: 26px; }
   .bag h3 { margin-bottom: 5px; }
   .bag section { padding-top: 9px; }
   .bag-pages { top: 4px; }
@@ -119,9 +125,9 @@
   .bag .bag-sum { padding: 8px var(--side) 12px; }
   .bag-pay { height: 38px; margin-top: 8px; }
 }
-@media (max-width: 900px) { .bag { --side: 20px; --row: 5px; --head: 15px; font-size: 13px; } .bag-code input { font-size: 16px; } .bag-qty button { width: 36px; height: 28px; } .bag-track li { flex-basis: calc((100% - 30px) / 3.9); } }
+@media (max-width: 900px) { .bag { --side: 20px; --row: 3px; --item: 92px; --tap: 40px; } .bag-code input { font-size: 16px; } .bag-code input { height: 44px; } .bag-pay { height: 48px; margin-top: 12px; } .bag-track li { flex-basis: calc((100% - 30px) / 3.9); } }
 /* Where the whole bag does not fit (phones, small tablets, very short windows) the list has no scroll of its own: one scroll runs from the products on to You might like and the discount code, behind the fixed summary. */
-@media (max-width: 900px) and (max-height: 1080px), (max-height: 640px) { .bag .bag-list { height: auto; overflow: visible; } }
+@media (max-width: 900px) and (max-height: 1080px), (max-height: 640px) { .bag .bag-list { height: auto; grid-auto-rows: minmax(var(--item), auto); overflow: visible; } .bag-name p:first-child { white-space: normal; } }
 /* Phones and tablets: "You might like" is swiped by finger, so no arrows and no counter. */
 @media (hover: none), (pointer: coarse), (max-width: 900px) { .bag-pages { display: none; } .bag-track li { scroll-snap-align: start; } }
 @media (prefers-reduced-motion: reduce) { .bag, .bag::backdrop { animation: none !important; } }
